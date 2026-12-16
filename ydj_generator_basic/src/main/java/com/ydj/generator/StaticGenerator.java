@@ -1,5 +1,7 @@
 package com.ydj.generator;
 
+import cn.hutool.core.io.FileUtil;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -40,22 +42,21 @@ public class StaticGenerator {
         String inputFileName = inputFile.getName();
         System.out.println("inputFileName：" + inputFileName);
         if (inputFile.isDirectory()) {
-            File descOutPutFile = new File(descFile, inputFileName);
-            if (!descOutPutFile.exists()) { // 判断文件是否存在
-                descOutPutFile.mkdirs(); // 文件目录步存在则创建该文件夹目录
+            File outPutFile = new File(descFile, inputFileName);
+            if (!outPutFile.exists()) { // 判断文件是否存在
+                outPutFile.mkdirs(); // 文件目录步存在则创建该文件夹目录
             }
             // 获取文件夹子目录或文件
             File[] files = inputFile.listFiles();
-            if (files.length == 0) { // 没有子文件或目录，直接结束
-                return;
+            if (files != null) {
+                for (File file : files) {
+                    copyFileByRecursive(file, outPutFile);
+                }
             }
-            for (int i = 0; i < files.length; i++) {
-                copyFileByRecursive(files[i], descOutPutFile);
-            }
-
         } else {
-            Files.copy(inputFile.toPath(), descFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-//            FileUtil.copy(inputFile, descFile, true);
+
+//            Files.copy(inputFile.toPath(), new File(descFile, inputFileName).toPath(), StandardCopyOption.REPLACE_EXISTING);
+            FileUtil.copy(inputFile, new File(descFile, inputFileName), true);
         }
 
     }
