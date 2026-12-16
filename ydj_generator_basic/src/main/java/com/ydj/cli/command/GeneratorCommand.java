@@ -4,11 +4,13 @@ import cn.hutool.core.bean.BeanUtil;
 import com.ydj.generator.MainGenerator;
 import com.ydj.generator.model.MainTemplateConfig;
 import freemarker.template.TemplateException;
+import lombok.Data;
 import picocli.CommandLine;
 
 import java.io.IOException;
 
 @CommandLine.Command(name = "generator", description = "生成代码", mixinStandardHelpOptions = true)
+@Data
 public class GeneratorCommand implements Runnable {
     /**
      * 是否生成循环

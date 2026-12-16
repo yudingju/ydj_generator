@@ -62,14 +62,11 @@ public class DynamicGenerator {
             // 创建模板对象，加载指定模板
             Template template = configuration.getTemplate(inputFileName);
 
-            Writer out = new FileWriter(outputFileName);
+            Writer out = new FileWriter(outputFile);
 
             template.process(model, out);
-
             // 生成文件后别忘了关闭哦
             out.close();
-
-
         } catch (IOException | TemplateException e) {
             throw new RuntimeException(e);
         }

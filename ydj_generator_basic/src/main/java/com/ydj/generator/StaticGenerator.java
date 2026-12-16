@@ -54,8 +54,6 @@ public class StaticGenerator {
                 }
             }
         } else {
-
-//            Files.copy(inputFile.toPath(), new File(descFile, inputFileName).toPath(), StandardCopyOption.REPLACE_EXISTING);
             FileUtil.copy(inputFile, new File(descFile, inputFileName), true);
         }
 

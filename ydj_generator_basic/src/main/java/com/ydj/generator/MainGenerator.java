@@ -35,15 +35,11 @@ public class MainGenerator {
     }
 
     public static void main(String[] args) throws TemplateException, IOException {
-        /*MainTemplateConfig mainTemplateConfig = new MainTemplateConfig();
+        MainTemplateConfig mainTemplateConfig = new MainTemplateConfig();
         mainTemplateConfig.setAuthor("ydj");
         mainTemplateConfig.setLoop(false);
         mainTemplateConfig.setOutputText("求和结果：");
-        doGenerate(mainTemplateConfig);*/
-        File file1 = new File("D:\\YDJ\\test.txt");
-        File file2 = new File("D:\\YDJ\\test\\test.txt");
-
-        FileUtil.copy(file1, file2, true);
+        doGenerate(mainTemplateConfig);
     }
 }
 
