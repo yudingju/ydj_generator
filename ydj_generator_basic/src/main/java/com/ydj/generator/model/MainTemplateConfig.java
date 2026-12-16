@@ -1,4 +1,4 @@
-package com.ydj.generator;
+package com.ydj.generator.model;
 
 import lombok.Data;
 

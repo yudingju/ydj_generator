@@ -1,4 +1,4 @@
-package com.ydj.cli.example.pattern;
+package com.ydj.cli.pattern;
 
 /**
  * StopCommand类实现了Command接口，是一个打开设备的命令类

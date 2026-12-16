@@ -1,4 +1,4 @@
-package com.ydj.cli.example.pattern;
+package com.ydj.cli.pattern;
 
 import lombok.Data;
 

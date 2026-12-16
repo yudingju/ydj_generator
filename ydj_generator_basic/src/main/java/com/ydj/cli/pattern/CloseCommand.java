@@ -1,4 +1,4 @@
-package com.ydj.cli.example.pattern;
+package com.ydj.cli.pattern;
 
 /**
  * CloseCommand类实现了Command接口，用于封装关闭设备的操作

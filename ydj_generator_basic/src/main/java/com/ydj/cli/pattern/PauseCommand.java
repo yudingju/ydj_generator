@@ -1,10 +1,10 @@
-package com.ydj.cli.example.pattern;
+package com.ydj.cli.pattern;
 
 /**
- * PlayCommand类实现了Command接口，是一个打开设备的命令类
+ * PauseCommand类实现了Command接口，是一个打开设备的命令类
  * 它封装了Device对象，并提供了执行打开设备操作的方法
  */
-public class PlayCommand implements Command {
+public class PauseCommand implements Command {
     // Device类型的成员变量，用于存储要操作的设备对象
     Device device;
 
@@ -13,16 +13,16 @@ public class PlayCommand implements Command {
      *
      * @param device 要操作的设备对象
      */
-    public PlayCommand(Device device) {
+    public PauseCommand(Device device) {
         this.device = device;
     }
 
     /**
-     * 实现Command接口的execute方法，调用设备的play方法
+     * 实现Command接口的execute方法，调用设备的pause方法
      * 执行打开设备的操作
      */
     @Override
     public void execute() {
-        device.play();
+        device.pause();
     }
 }

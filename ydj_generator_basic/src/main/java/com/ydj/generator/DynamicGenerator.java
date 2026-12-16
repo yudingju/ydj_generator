@@ -1,5 +1,6 @@
 package com.ydj.generator;
 
+import com.ydj.generator.model.MainTemplateConfig;
 import freemarker.template.Configuration;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
@@ -11,41 +12,34 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.TimeZone;
 
+/**
+ * 动态代码生成器类
+ * 用于根据模板文件生成指定的Java代码
+ */
 public class DynamicGenerator {
 
     /**
-     * This is the main method that serves as the entry point for the Java application.
-     * It retrieves the current working directory and prints it to the console.
+     * 程序入口方法
      *
-     * @param args Command line arguments passed to the program (not used in this method)
+     * @param args 命令行参数
      */
     public static void main(String[] args) {
-        // Get the current working directory of the user
+        // 获取当前工作目录路径
         String rootPath = System.getProperty("user.dir");
-        // Print the root path to the console
         System.out.println("rootPath:" + rootPath);
-        // Construct input path for the FreeMarker template file
+        // 构建模板文件输入路径
         String inputPath = rootPath + File.separator + "src/main/resources/templates/MainTemplate.java.ftl";
-        // Construct output path for the generated Java file
+        // 构建输出文件路径
         String outputPath = rootPath + File.separator + "src/main/java/com/ydj/generator/MainTemplate.java";
-        // Create and configure the template model
+        // 创建模板配置对象
         MainTemplateConfig model = new MainTemplateConfig();
         model.setLoop(false);        // Disable loop in template
         model.setAuthor("test");         // Set author name
         model.setOutputText("输出结果："); // Set output text
-        // Generate output file based on template and model
         doGenerator(inputPath, outputPath, model);
 
     }
 
-/**
- * Generates output file based on a template file and model data using FreeMarker
-
-     *
- * @param inputPath Path to the input template file (.ftl file)
- * @param outputPath Path to the output file to be generated
- * @param model Data model to be used for template processing
- */
     public static void doGenerator(String inputPath, String outputPath, Object model) {
         try {
             // Create File objects for input and output paths

@@ -1,4 +1,4 @@
-package com.ydj.cli.example.pattern;
+package com.ydj.cli.pattern;
 
 /**
  * Client类是程序的入口点，用于演示命令模式的使用

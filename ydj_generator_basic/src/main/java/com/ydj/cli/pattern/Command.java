@@ -1,4 +1,4 @@
-package com.ydj.cli.example.pattern;
+package com.ydj.cli.pattern;
 
 /**
  * Command接口，定义了命令模式中的命令接口
