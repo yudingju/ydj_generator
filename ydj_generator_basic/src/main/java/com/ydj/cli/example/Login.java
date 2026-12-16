@@ -5,14 +5,15 @@ import picocli.CommandLine.Option;
 
 import java.util.concurrent.Callable;
 
+@CommandLine.Command(name = "login", description = "Login to the system", mixinStandardHelpOptions = true)
 public class Login implements Callable<Integer> {
     @Option(names = {"-u", "--user"}, description = "User name")
     String user;
 
-    @Option(names = {"-p", "--password"}, arity = "0..1", description = "Passphrase", interactive = true)
+    @Option(names = {"-p", "--password"}, arity = "0..1", description = "Passphrase", interactive = true, echo = true, prompt = "请输入密码：")
     String password;
 
-    @Option(names = {"-cp", "--checkedPassword"}, arity = "0..1", description = "checked Password", interactive = true)
+    @Option(names = {"-cp", "--checkedPassword"}, arity = "0..1", description = "checked Password", interactive = true, echo = true, prompt = "请输入确认密码：")
     String checkedPassword;
 
     public Integer call() throws Exception {
