@@ -1,7 +1,7 @@
 package com.ydj.maker;
 
-import com.ydj.cli.CommandExecutor;
 
+import com.ydj.maker.cli.CommandExecutor;
 
 public class Main {
     public static void main(String[] args) {
