@@ -2,7 +2,7 @@ package com.ydj.maker.cli.command;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.ydj.maker.generator.file.FileGenerator;
-import com.ydj.maker.generator.model.DataModel;
+import com.ydj.maker.model.DataModel;
 import freemarker.template.TemplateException;
 import lombok.Data;
 import picocli.CommandLine;

@@ -1,7 +1,7 @@
 package com.ydj.maker.cli.command;
 
 import cn.hutool.core.util.ReflectUtil;
-import com.ydj.maker.generator.model.DataModel;
+import com.ydj.maker.model.DataModel;
 import picocli.CommandLine;
 
 import java.lang.reflect.Field;
