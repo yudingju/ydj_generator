@@ -4,8 +4,6 @@ import cn.hutool.core.io.FileUtil;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 
 public class StaticGenerator {
     public static void main(String[] args) {

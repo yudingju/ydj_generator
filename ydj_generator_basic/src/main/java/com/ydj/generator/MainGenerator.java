@@ -1,6 +1,5 @@
 package com.ydj.generator;
 
-import cn.hutool.core.io.FileUtil;
 import com.ydj.generator.model.MainTemplateConfig;
 import freemarker.template.TemplateException;
 

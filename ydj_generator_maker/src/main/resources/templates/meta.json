@@ -1,0 +1,52 @@
+{
+  "name": "acm-template-pro-generator",
+  "description": "ACM 示例模板生成器",
+  "basePackage": "com.ydjStudy",
+  "version": "1.0",
+  "author": "ydj",
+  "createTime": "2026-12-18",
+  "fileConfig": {
+    "inputRootPath": "E:/code_study/ydj_generator/ydj_generator_demo_project/acm-template_pro",
+    "outputPath": "generated",
+    "type": "dir",
+    "files": [
+      {
+        "inputPath": "src/main/java/com/ydj/MainTemplate.java.ftl",
+        "outputPath": "src/main/java/com/ydj/MainTemplate.java",
+        "type": "file",
+        "generateType": "dynamic"
+      },
+      {
+        "inputPath": "README.md",
+        "outputPath": "README.md",
+        "type": "file",
+        "generateType": "static"
+      }
+    ]
+  },
+  "modelConfig": {
+    "model": [
+      {
+        "fileName": "loop",
+        "type": "boolean",
+        "description": "是否循环生成",
+        "defaultValue": true,
+        "abbr": "l"
+      },
+      {
+        "fileName": "author",
+        "type": "String",
+        "description": "作者",
+        "defaultValue": "ydj",
+        "abbr": "a"
+      },
+      {
+        "fileName": "outputText",
+        "type": "String",
+        "description": "输出信息",
+        "defaultValue": "输出内容：",
+        "abbr": "o"
+      }
+    ]
+  }
+}

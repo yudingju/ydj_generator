@@ -1,4 +1,4 @@
-package com.yupi.acm;
+package com.ydj.acm;
 
 import java.util.Scanner;
 
