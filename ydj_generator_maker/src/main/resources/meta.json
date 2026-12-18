@@ -1,44 +1,26 @@
 {
   "name": "ydj_generator_maker",
-  "description": "代码生成器模板制作工具",
+  "description": "制作ACM 模板",
   "basePackage": "com.ydjStudy",
   "version": "1.0",
   "author": "ydj",
   "createTime": "2026-12-18",
   "fileConfig": {
-    "inputRootPath": "E:/code_study/ydj_generator/ydj_generator_maker",
+    "inputRootPath": "E:/code_study/ydj_generator/ydj_generator_demo_project/acm-template_pro",
     "outputPath": "generated",
     "type": "dir",
     "files": [
       {
-        "inputPath": "java/com/ydj/maker/cli/command/ConfigCommand.java.ftl",
-        "outputPath": "cli/command/ConfigCommand.java",
+        "inputPath": "/src/com/ydj/acm/MainTemplate.java.ftl",
+        "outputPath": "/src/com/ydj/acm/MainTemplate.java",
         "type": "file",
         "generateType": "dynamic"
       },
       {
-        "inputPath": "java/com/ydj/maker/cli/command/GeneratorCommand.java.ftl",
-        "outputPath": "cli/command/GeneratorCommand.java",
+        "inputPath": "README.md",
+        "outputPath": "/README.md",
         "type": "file",
-        "generateType": "dynamic"
-      },
-      {
-        "inputPath": "java/com/ydj/maker/cli/command/ListCommand.java.ftl",
-        "outputPath": "cli/command/ListCommand.java",
-        "type": "file",
-        "generateType": "dynamic"
-      },
-      {
-        "inputPath": "java/com/ydj/maker/cli/CommandExecutor.java.ftl",
-        "outputPath": "cli/CommandExecutor.java",
-        "type": "file",
-        "generateType": "dynamic"
-      },
-      {
-        "inputPath": "java/com/ydj/maker/cli/CommandExecutor.java.ftl",
-        "outputPath": "cli/CommandExecutor.java",
-        "type": "file",
-        "generateType": "dynamic"
+        "generateType": "static"
       }
     ]
   },

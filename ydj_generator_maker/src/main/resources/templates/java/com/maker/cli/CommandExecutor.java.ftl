@@ -9,7 +9,7 @@ import picocli.CommandLine;
  * 命令执行器类，实现了Runnable接口，用于处理和执行各种命令
  * 该类使用了picocli库来处理命令行参数和子命令
  */
-@CommandLine.Command(name = "ydj", description = "ydj main command", mixinStandardHelpOptions = true)
+@CommandLine.Command(name = "${name}", description = "${name} main command", mixinStandardHelpOptions = true)
 public class CommandExecutor implements Runnable {
     // CommandLine对象，用于解析和执行命令行参数
     private final CommandLine cli;

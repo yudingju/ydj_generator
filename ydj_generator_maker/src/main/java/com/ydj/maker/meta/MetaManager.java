@@ -44,7 +44,7 @@ public class MetaManager {
      *
      * @return 返回初始化后的Meta对象
      */
-    public static Meta initMeta() {
+    private static Meta initMeta() {
         // 读取meta.json配置文件内容为字符串
         String metaJson = ResourceUtil.readUtf8Str("meta.json");
         // 将JSON字符串转换为Meta对象

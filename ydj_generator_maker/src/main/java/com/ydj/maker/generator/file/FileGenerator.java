@@ -18,18 +18,20 @@ public class FileGenerator {
      * @throws IOException
      */
     public static void doGenerate(Object model) throws TemplateException, IOException {
-        String projectPath = System.getProperty("user.dir");
-        // 整个项目的根路径
-//        File parentFile = new File(projectPath).getParentFile();
-        // 输入路径
-        String inputPath = new File(projectPath, "ydj_generator_demo_project/acm-template").getAbsolutePath();
-        String outputPath = projectPath;
-        // 生成静态文件
+
+        String inputRootPath = "E:/code_study/ydj_generator/ydj_generator_demo_project/acm-template_pro";
+        String outputRootPath = "E:/code_study/ydj_generator";
+
+        String inputPath;
+        String outputPath;
+
+        inputPath = new File(inputRootPath, "src/com/ydj/acm/MainTemplate.java.ftl").getAbsolutePath();
+        outputPath = new File(outputRootPath, "src/com/ydj/acm/MainTemplate.java").getAbsolutePath();
+        DynamicFileGenerator.doGenerator(inputPath, outputPath, model);
+
+        inputPath = new File(inputRootPath, "README.md").getAbsolutePath();
+        outputPath = new File(outputRootPath, "README.md").getAbsolutePath();
         StaticFileGenerator.copyByHutool(inputPath, outputPath);
-        // 生成动态文件
-        String inputDynamicFilePath = projectPath + File.separator + "ydj_generator_maker/src/main/resources/templates/MainTemplate.java.ftl";
-        String outputDynamicFilePath = outputPath + File.separator + "acm-template/src/com/yupi/acm/MainTemplate.java";
-        DynamicFileGenerator.doGenerator(inputDynamicFilePath, outputDynamicFilePath, model);
     }
 
 }

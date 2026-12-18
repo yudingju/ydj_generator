@@ -18,19 +18,19 @@ public class FileGenerator {
      * @throws IOException
      */
     public static void doGenerate(Object model) throws TemplateException, IOException {
-        // 输入路径
-        String inputRootPath = new File("${fileConfig.inputRootPath}").getAbsolutePath();
-        String outputBasePath = "${fileConfig.outputPath}";
+        String inputRootPath = "${fileConfig.inputRootPath}";
+        String outputRootPath = "${fileConfig.outputPath}";
+
         String inputPath;
-        String outputPath
+        String outputPath;
     <#list fileConfig.files as fileInfo>
-        inputPath = "${fileInfo.inputPath}";
-        outputPath = "${fileInfo.outputPath}";
+
+        inputPath = new File(inputRootPath, "${fileInfo.inputPath}").getAbsolutePath();
+        outputPath = new File(outputRootPath, "${fileInfo.outputPath}").getAbsolutePath();
         <#if fileInfo.generateType == "static">
-        // 生成静态文件
         StaticFileGenerator.copyByHutool(inputPath, outputPath);
-        <#elseif fileInfo.generateType == "dynamic">
-         DynamicFileGenerator.doGenerator(inputRootPath + File.separator + inputPath, outputBasePath + File.separator + outputPath, model);
+        <#else>
+        DynamicFileGenerator.doGenerator(inputPath, outputPath, model);
         </#if>
     </#list>
     }
