@@ -23,6 +23,7 @@ public class Meta {
     public static class FileConfig {
         private String inputRootPath;
         private String outputPath;
+        private String sourceRootPath;
         private String type;
         private List<FileInfo> files;
 

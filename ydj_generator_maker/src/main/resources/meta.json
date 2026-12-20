@@ -6,8 +6,9 @@
   "author": "ydj",
   "createTime": "2026-12-18",
   "fileConfig": {
-    "inputRootPath": "E:/code_study/ydj_generator/ydj_generator_demo_project/acm-template_pro",
+    "inputRootPath": ".source/acm-template_pro",
     "outputPath": "generated",
+    "sourceRootPath": "E:/code_study/ydj_generator/ydj_generator_demo_project/acm-template_pro",
     "type": "dir",
     "files": [
       {

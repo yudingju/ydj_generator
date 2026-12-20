@@ -25,6 +25,12 @@ public class MainGenerator {
         if (!FileUtil.exist(outputBasePath)) {
             FileUtil.mkdir(outputBasePath);
         }
+
+        // 将原始项目模板路径复制到目标路径的.source目录下
+        String sourceRootPath = meta.getFileConfig().getSourceRootPath();
+        String sourceOutputPath = outputBasePath + File.separator + ".source";
+        StaticFileGenerator.copyByHutool(sourceRootPath, sourceOutputPath);
+
         // 读取 resources 目录
         ClassPathResource classPathResource = new ClassPathResource("");
         String inputResourcePath = classPathResource.getAbsolutePath();
