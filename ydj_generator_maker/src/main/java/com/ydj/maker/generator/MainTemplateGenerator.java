@@ -55,7 +55,18 @@ public abstract class MainTemplateGenerator {
 
         // 制作精装版 代码生成器，整合所有生成的文件，形成最终的发布版本
         buildDist(outputBasePath, sourceOutputPath, jarPath, shellOutputFilePath);
+
+        // 保留其他需要生成的内容，各子类根据需求生成
+        otherGenerator(meta);
     }
+
+    /**
+     * 这是一个抽象的受保护方法，用于生成其他内容
+     * 该方法需要在子类中被实现，用于处理特定的元数据生成逻辑
+     *
+     * @param meta 包含需要处理的元数据信息
+     */
+    protected abstract void otherGenerator(Meta meta);
 
     /**
      * 生成输出路径的方法

@@ -1,5 +1,7 @@
 package com.ydj.maker.generator;
 
+import com.ydj.maker.meta.Meta;
+
 public class MainGenerator extends MainTemplateGenerator {
 
     /**
@@ -15,4 +17,8 @@ public class MainGenerator extends MainTemplateGenerator {
         System.out.println("不需要精简版");    // 输出提示信息，表明不需要构建精简版本
     }
 
+    @Override
+    protected void otherGenerator(Meta meta) {
+        System.out.println("我不想实现");
+    }
 }
