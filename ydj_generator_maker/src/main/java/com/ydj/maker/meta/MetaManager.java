@@ -14,7 +14,12 @@ public class MetaManager {
     // 使用volatile关键字确保多线程环境下变量的可见性，防止指令重排序
     private static volatile Meta meta;
 
-    public MetaManager() {
+    /**
+     * 私有的构造函数
+     * 这表明该类采用了单例模式，通过私有构造函数防止外部代码直接创建新的实例
+     */
+    private MetaManager() {
+
     }
 
     /**
@@ -49,11 +54,8 @@ public class MetaManager {
         String metaJson = ResourceUtil.readUtf8Str("meta.json");
         // 将JSON字符串转换为Meta对象
         Meta meta = JSONUtil.toBean(metaJson, Meta.class);
-        // 获取文件配置信息
-        Meta.FileConfig fileConfig = meta.getFileConfig();
-        // 获取模型配置信息
-        Meta.ModelConfig modelConfig = meta.getModelConfig();
-        // TODO 校验和处理默认值
+        // 校验必输项和填充默认值
+        MetaValidator.validateAndFill(meta);
 
         return meta;
     }

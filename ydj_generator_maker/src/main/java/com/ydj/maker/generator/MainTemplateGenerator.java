@@ -14,30 +14,52 @@ import java.io.IOException;
 
 public abstract class MainTemplateGenerator {
 
+    /**
+     * 执行代码生成方法
+     * 该方法负责获取元数据对象并生成代码输出
+     *
+     * @throws TemplateException 当模板处理出现异常时抛出
+     * @throws IOException       当文件操作出现异常时抛出
+     */
     public void doGenerator() throws TemplateException, IOException {
+        // 从元数据管理器获取元数据对象
         Meta meta = MetaManager.getMetaObject();
         // 生成输出路径
         String outputBasePath = genOutputPath(meta);
 
-        // 将原始项目模板路径复制到目标路径的.source目录下
-        String sourceOutputPath = copySourceFile(meta, outputBasePath);
-
-        // 复制代码文件方法
-        copyCodeFile(meta, outputBasePath);
-
-        // 构建jar包
-        String jarPath = buildJar(outputBasePath, meta);
-
-        // 封装脚本
-        String shellOutputFilePath = buildScript(outputBasePath, jarPath);
-
-        // 制作精装版 代码生成器
-        buildDist(outputBasePath, sourceOutputPath, jarPath, shellOutputFilePath);
+        doGenerator(meta, outputBasePath);
 
     }
 
     /**
+     * 执行代码生成器的核心方法
+     * 该方法协调整个代码生成过程，包括复制源文件、生成代码文件、构建JAR包和脚本等步骤
+     *
+     * @param meta           包含项目元数据的对象，如项目名称、包名等信息
+     * @param outputBasePath 输出文件的基础路径
+     * @throws TemplateException 当模板处理出现问题时抛出
+     * @throws IOException       当文件操作出现问题时抛出
+     */
+    protected void doGenerator(Meta meta, String outputBasePath) throws TemplateException, IOException {
+        // 将原始项目模板路径复制到目标路径的.source目录下
+        String sourceOutputPath = copySourceFile(meta, outputBasePath);
+
+        // 复制代码文件方法，将生成的代码文件复制到指定目录
+        copyCodeFile(meta, outputBasePath);
+
+        // 构建jar包，将项目打包成可执行的jar文件
+        String jarPath = buildJar(outputBasePath, meta);
+
+        // 封装脚本，生成运行jar包所需的shell脚本
+        String shellOutputFilePath = buildScript(outputBasePath, jarPath);
+
+        // 制作精装版 代码生成器，整合所有生成的文件，形成最终的发布版本
+        buildDist(outputBasePath, sourceOutputPath, jarPath, shellOutputFilePath);
+    }
+
+    /**
      * 生成输出路径的方法
+     * 根据元数据中的配置生成完整的输出路径，如果路径不存在则创建
      *
      * @param meta 元数据对象，包含文件配置等信息
      * @return 返回生成的完整输出路径字符串
@@ -58,6 +80,7 @@ public abstract class MainTemplateGenerator {
 
     /**
      * 构建分发目录，将源代码、jar包和脚本文件复制到指定位置
+     * 创建一个包含所有必要文件的分发目录，包括源代码、JAR包和运行脚本
      *
      * @param outputBasePath      基础输出路径
      * @param sourceOutputPath    源代码输出路径
@@ -94,6 +117,7 @@ public abstract class MainTemplateGenerator {
 
     /**
      * 构建脚本的方法
+     * 生成运行JAR包所需的shell脚本和批处理文件
      *
      * @param outputBasePath 输出基础路径
      * @param jarPath        JAR文件路径
