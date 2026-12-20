@@ -108,5 +108,31 @@ public class MainGenerator {
         String jarPath = "target/" + jarName;
         ScriptGenerator.doGenerator(shellOutputFilePath, jarPath);
 
+        // 制作精装版 代码生成器
+        String distOutputRootPath = outputBasePath + "-dist";
+        // .source生成代码模板路径
+        FileUtil.copy(sourceOutputPath, distOutputRootPath, true);
+
+        // target文件路径生成
+        String distTargetRootPath = distOutputRootPath + File.separator + "target";
+        if(!FileUtil.exist(distTargetRootPath)){
+            FileUtil.mkdir(distTargetRootPath);
+        }
+
+        // .jar生成jar包路径
+        String distJarRootPath = distOutputRootPath + File.separator + jarPath;
+        String oriJarPath = outputBasePath + File.separator + jarPath;
+        FileUtil.copy(oriJarPath, distJarRootPath, true);
+
+        // .shell封装脚本路径
+        String distShellRootPath = distOutputRootPath + File.separator + "generator.sh";
+        String oriShellRootPath = shellOutputFilePath + ".sh";
+        FileUtil.copy(oriShellRootPath, distShellRootPath, true);
+
+        // .bat封装脚本路径
+        String distBatRootPath = distOutputRootPath + File.separator + "generator.bat";
+        String oriBatRootPath = shellOutputFilePath + ".bat";
+        FileUtil.copy(oriBatRootPath, distBatRootPath, true);
+
     }
 }
