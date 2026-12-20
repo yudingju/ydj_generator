@@ -4,6 +4,9 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
+import com.ydj.maker.meta.enums.FileTypeEnum;
+import com.ydj.maker.meta.enums.GenerateTypeEnum;
+import com.ydj.maker.meta.enums.ModelTypeEnum;
 
 import java.nio.file.Paths;
 
@@ -61,7 +64,7 @@ public class MetaValidator {
             String type = modelInfo.getType();
             // 如果类型为空，则设置为默认值"String"
             if (StrUtil.isBlank(type)) {
-                modelInfo.setType("String");
+                modelInfo.setType(ModelTypeEnum.STRING.getCode());
             }
         }
     }
@@ -100,7 +103,7 @@ public class MetaValidator {
         fileConfig.setOutputPath(outputPath);
 
         // 设置文件类型，如果为空则使用默认值"dir"
-        String type = StrUtil.blankToDefault(fileConfig.getType(), "dir");
+        String type = StrUtil.blankToDefault(fileConfig.getType(), FileTypeEnum.DIR.getCode());
         fileConfig.setType(type);
 
         // 如果文件列表为空，则直接返回
@@ -133,9 +136,9 @@ public class MetaValidator {
             if (StrUtil.isBlank(fileInfoType)) {
                 // 如果输入路径没有后缀，则设置为文件类型，否则设置为目录类型
                 if (StrUtil.isBlank(FileUtil.getSuffix(inputPath))) {
-                    fileInfo.setType("file");
+                    fileInfo.setType(FileTypeEnum.FILE.getCode());
                 } else {
-                    fileInfo.setType("dir");
+                    fileInfo.setType(FileTypeEnum.DIR.getCode());
                 }
             }
             // 处理生成类型
@@ -143,9 +146,9 @@ public class MetaValidator {
             if (StrUtil.isBlank(generateType)) {
                 // 如果是ftl文件，设置为动态生成，否则设置为静态生成
                 if (inputPath.endsWith(".ftl")) {
-                    fileInfo.setGenerateType("dynamic");
+                    fileInfo.setGenerateType(GenerateTypeEnum.DYNAMIC.getCode());
                 } else {
-                    fileInfo.setGenerateType("static");
+                    fileInfo.setGenerateType(GenerateTypeEnum.STATIC.getCode());
                 }
             }
         }
