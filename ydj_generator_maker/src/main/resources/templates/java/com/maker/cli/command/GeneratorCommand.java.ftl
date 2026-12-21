@@ -13,7 +13,15 @@ import java.io.IOException;
 @Data
 public class GeneratorCommand implements Runnable {
 
-<#list modelConfig.model as modelInfo>
+<#list modelConfig.models as modelInfo>
+    <#-- 有分组 -->
+    <#if modelInfo.groupKey??>
+    /**
+     * ${modelInfo.groupName}
+     */
+    public ${modelInfo.type} ${modelInfo.groupKey} = new ${modelInfo.type}();
+
+
     <#if modelInfo.description??>
     /**
      * ${modelInfo.description}

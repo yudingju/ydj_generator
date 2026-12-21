@@ -30,8 +30,7 @@ public class FileGenerator {
 
         boolean needGit = model.needGit;
         boolean loop = model.loop;
-        String author = model.author;
-        String outputText = model.outputText;
+
 
         inputPath = new File(inputRootPath, "src/com/ydj/acm/MainTemplate.java.ftl").getAbsolutePath();
         outputPath = new File(outputRootPath, "src/com/ydj/acm/MainTemplate.java").getAbsolutePath();

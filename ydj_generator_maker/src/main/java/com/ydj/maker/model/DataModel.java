@@ -13,19 +13,25 @@ public class DataModel {
      */
     public boolean loop;
 
-    /**
-     * 作者注释
-     */
-    public String author = "ydj";
 
     /**
-     * 输出信息
-     */
-    public String outputText = "Sum = ";
-
-    /**
-     * 输入信息
+     * 是否开源GIT
      */
     public boolean needGit;
+
+    public MainTemplate mainTemplate;
+
+    @Data
+    public static class MainTemplate {
+        /**
+         * 作者注释
+         */
+        public String author = "ydj";
+
+        /**
+         * 输出信息
+         */
+        public String outputText = "Sum = ";
+    }
 
 }
