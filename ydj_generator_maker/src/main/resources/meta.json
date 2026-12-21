@@ -19,7 +19,13 @@
       },
       {
         "inputPath": "README.md",
-        "outputPath": "/README.md",
+        "outputPath": "README.md",
+        "type": "file",
+        "generateType": "static"
+      },
+      {
+        "inputPath": ".gitignore",
+        "outputPath": ".gitignore",
         "type": "file",
         "generateType": "static"
       }
