@@ -11,15 +11,21 @@ public class DataModel {
     /**
      * 是否生成循环
      */
-    private boolean loop;
+    public boolean loop;
 
     /**
      * 作者注释
      */
-    private String author = "ydj";
+    public String author = "ydj";
 
     /**
      * 输出信息
      */
-    private String outputText = "Sum = ";
+    public String outputText = "Sum = ";
+
+    /**
+     * 输入信息
+     */
+    public boolean needGit;
+
 }

@@ -51,11 +51,11 @@ public class MetaValidator {
             return;
         }
         // 如果模型列表为空，直接返回
-        if (CollectionUtil.isEmpty(modelConfig.getModel())) {
+        if (CollectionUtil.isEmpty(modelConfig.getModels())) {
             return;
         }
         // 遍历模型信息列表
-        for (Meta.ModelConfig.ModelInfo modelInfo : modelConfig.getModel()) {
+        for (Meta.ModelConfig.ModelInfo modelInfo : modelConfig.getModels()) {
             validateModelsByGroup(modelInfo);
         }
     }

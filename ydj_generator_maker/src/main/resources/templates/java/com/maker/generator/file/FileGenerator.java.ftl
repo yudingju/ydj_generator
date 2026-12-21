@@ -24,7 +24,21 @@ public class FileGenerator {
         String inputPath;
         String outputPath;
     <#list fileConfig.files as fileInfo>
-
+        <#if fileInfo.groupkey??>
+        <#if fileInfo.condition??>
+        <#list fileInfo.files as fileInfo>
+        if(#{fileInfo.condition}){
+            inputPath = new File(inputRootPath, "${fileInfo.inputPath}").getAbsolutePath();
+            outputPath = new File(outputRootPath, "${fileInfo.outputPath}").getAbsolutePath();
+            <#if fileInfo.generateType == "static">
+            StaticFileGenerator.copyByHutool(inputPath, outputPath);
+            <#else>
+            DynamicFileGenerator.doGenerator(inputPath, outputPath, model);
+            </#if>
+        }
+        </#list>
+        </#if>
+        </#if>
         inputPath = new File(inputRootPath, "${fileInfo.inputPath}").getAbsolutePath();
         outputPath = new File(outputRootPath, "${fileInfo.outputPath}").getAbsolutePath();
         <#if fileInfo.generateType == "static">

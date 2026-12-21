@@ -44,8 +44,8 @@ public class Meta {
 
     @NoArgsConstructor
     @Data
-    public static class ModelConfig {
-        private List<ModelInfo> model;
+        public static class ModelConfig {
+        private List<ModelInfo> models;
 
         @NoArgsConstructor
         @Data
