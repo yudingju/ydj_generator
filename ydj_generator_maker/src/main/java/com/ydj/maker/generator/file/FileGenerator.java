@@ -11,8 +11,6 @@ import java.io.IOException;
  */
 public class FileGenerator {
 
-    private static DataModel model;
-
     /**
      * 生成
      *
