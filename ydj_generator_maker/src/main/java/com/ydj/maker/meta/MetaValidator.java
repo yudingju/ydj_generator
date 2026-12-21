@@ -10,6 +10,7 @@ import com.ydj.maker.meta.enums.ModelTypeEnum;
 
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class MetaValidator {
 
@@ -55,18 +56,59 @@ public class MetaValidator {
         }
         // 遍历模型信息列表
         for (Meta.ModelConfig.ModelInfo modelInfo : modelConfig.getModel()) {
-            // 获取文件名
-            String fieldName = modelInfo.getFieldName();
-            // 检查文件名是否为空，为空则抛出异常
-            if (StrUtil.isBlank(fieldName)) {
-                throw new MetaException("modelConfig.model.fieldName不能为空");
+            validateModelsByGroup(modelInfo);
+        }
+    }
+
+    /**
+     * 根据分组验证模型配置信息
+     * 该方法采用递归方式，处理分组模型和单个模型的验证
+     *
+     * @param modelInfo 模型配置信息对象，包含模型或模型分组的配置
+     */
+    private static void validateModelsByGroup(Meta.ModelConfig.ModelInfo modelInfo) {
+        // 获取模型分组的键值，用于判断是否为分组
+        String groupKey = modelInfo.getGroupKey();
+        // 判断分组键是否存在，如果存在则表示这是一个模型分组
+        if (StrUtil.isNotBlank(groupKey)) { // 是分组,则取分组下的models进行校验
+            // 获取分组下的所有模型列表
+            List<Meta.ModelConfig.ModelInfo> models = modelInfo.getModels();
+
+            // 生成中间参数，将每个模型的字段名转换为"--字段名"的格式，并用逗号连接
+            String allArgsStr = models.stream()
+                    .map(subModelInfo -> String.format("\"--%s\"", subModelInfo.getFieldName()))
+                    .collect(Collectors.joining(", "));
+            // 将生成的参数字符串设置回模型信息对象
+            modelInfo.setAllArgsStr(allArgsStr);
+
+            // 遍历分组中的每个模型，递归调用验证方法，确保每个子模型都得到验证
+            for (Meta.ModelConfig.ModelInfo model : models) {
+                validateModelsByGroup(model);
             }
-            // 获取模型类型
-            String type = modelInfo.getType();
-            // 如果类型为空，则设置为默认值"String"
-            if (StrUtil.isBlank(type)) {
-                modelInfo.setType(ModelTypeEnum.STRING.getCode());
-            }
+        } else {
+            // 如果不是分组，则直接验证单个模型信息
+            validateModelInfo(modelInfo);
+        }
+    }
+
+    /**
+     * 验证模型信息的方法
+     *
+     * @param modelInfo 需要验证的模型信息对象
+     * @throws MetaException 当模型信息不符合要求时抛出异常
+     */
+    private static void validateModelInfo(Meta.ModelConfig.ModelInfo modelInfo) {
+        // 获取文件名
+        String fieldName = modelInfo.getFieldName();
+        // 检查文件名是否为空，为空则抛出异常
+        if (StrUtil.isBlank(fieldName)) {
+            throw new MetaException("modelConfig.model.fieldName不能为空");
+        }
+        // 获取模型类型
+        String type = modelInfo.getType();
+        // 如果类型为空，则设置为默认值"String"
+        if (StrUtil.isBlank(type)) {
+            modelInfo.setType(ModelTypeEnum.STRING.getCode());
         }
     }
 
