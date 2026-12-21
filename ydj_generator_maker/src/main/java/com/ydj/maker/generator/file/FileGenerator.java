@@ -32,6 +32,10 @@ public class FileGenerator {
         inputPath = new File(inputRootPath, "README.md").getAbsolutePath();
         outputPath = new File(outputRootPath, "README.md").getAbsolutePath();
         StaticFileGenerator.copyByHutool(inputPath, outputPath);
+
+        inputPath = new File(inputRootPath, ".gitignore").getAbsolutePath();
+        outputPath = new File(outputRootPath, ".gitignore").getAbsolutePath();
+        StaticFileGenerator.copyByHutool(inputPath, outputPath);
     }
 
 }

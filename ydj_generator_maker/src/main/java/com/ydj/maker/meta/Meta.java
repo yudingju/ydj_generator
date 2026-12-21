@@ -3,6 +3,7 @@ package com.ydj.maker.meta;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.File;
 import java.util.List;
 
 @NoArgsConstructor
@@ -34,6 +35,10 @@ public class Meta {
             private String outputPath;
             private String type;
             private String generateType;
+            private String groupKey;
+            private String groupName;
+            private String condition;
+            private List<FileInfo> files;
         }
     }
 
@@ -50,6 +55,13 @@ public class Meta {
             private String description;
             private Object defaultValue;
             private String abbr;
+            private String groupKey;
+            private String groupName;
+            private String condition;
+            private List<ModelInfo> models;
+
+            // 中间参数，将分组下的所有参数拼接字符串
+            private String allArgsStr;
         }
     }
 }

@@ -8,7 +8,8 @@ public enum FileTypeEnum {
 
     // 文件类型枚举实例
     FILE("文件", "file"),  // 文件类型
-    DIR("目录", "dir");    // 目录类型
+    DIR("目录", "dir"),    // 目录类型
+    GROUP("分组", "group");    // 分组类型
     // 枚举实例的描述信息
     private String desc;
     // 枚举实例的编码值

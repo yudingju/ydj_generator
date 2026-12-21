@@ -9,6 +9,7 @@ import com.ydj.maker.meta.enums.GenerateTypeEnum;
 import com.ydj.maker.meta.enums.ModelTypeEnum;
 
 import java.nio.file.Paths;
+import java.util.List;
 
 public class MetaValidator {
 
@@ -112,44 +113,62 @@ public class MetaValidator {
         }
         // 遍历处理每个文件配置信息
         for (Meta.FileConfig.FileInfo fileInfo : fileConfig.getFiles()) {
-            // 获取输入路径
-            String inputPath = fileInfo.getInputPath();
-            // 检查输入路径是否为空
-            if (StrUtil.isBlank(inputPath)) {
-                throw new MetaException("fileConfig.files.inputPath不能为空");
-            }
-
-            // 处理文件输出路径
-            String fileInfoOutputPath = fileInfo.getOutputPath();
-            if (StrUtil.isBlank(fileInfoOutputPath)) {
-                // 如果是ftl文件，去掉.ftl后缀作为输出路径
-                if (inputPath.endsWith(".ftl")) {
-                    fileInfoOutputPath = inputPath.substring(0, inputPath.lastIndexOf(".ftl"));
-                } else {
-                    fileInfoOutputPath = inputPath;
-                }
-                fileInfo.setOutputPath(fileInfoOutputPath);
-            }
-
             // 处理文件类型
-            String fileInfoType = fileInfo.getType();
-            if (StrUtil.isBlank(fileInfoType)) {
-                // 如果输入路径没有后缀，则设置为文件类型，否则设置为目录类型
-                if (StrUtil.isBlank(FileUtil.getSuffix(inputPath))) {
-                    fileInfo.setType(FileTypeEnum.FILE.getCode());
-                } else {
-                    fileInfo.setType(FileTypeEnum.DIR.getCode());
+            validateFileInfoByGroup(fileInfo);
+        }
+    }
+
+    private static void validateFileInfoByGroup(Meta.FileConfig.FileInfo fileInfo) {
+        String fileInfoType = fileInfo.getType(); // 获取文件类型
+        if (FileTypeEnum.GROUP.getCode().equals(fileInfoType)) { // 如果是分组，则递归处理子文件
+            List<Meta.FileConfig.FileInfo> files = fileInfo.getFiles();
+            if (CollectionUtil.isNotEmpty(files)) {
+                for (Meta.FileConfig.FileInfo fileInfo1 : files) {
+                    validateFileInfoByGroup(fileInfo1);
                 }
             }
-            // 处理生成类型
-            String generateType = fileInfo.getGenerateType();
-            if (StrUtil.isBlank(generateType)) {
-                // 如果是ftl文件，设置为动态生成，否则设置为静态生成
-                if (inputPath.endsWith(".ftl")) {
-                    fileInfo.setGenerateType(GenerateTypeEnum.DYNAMIC.getCode());
-                } else {
-                    fileInfo.setGenerateType(GenerateTypeEnum.STATIC.getCode());
-                }
+        } else {
+            validateFileInfo(fileInfo);
+        }
+    }
+
+    private static void validateFileInfo(Meta.FileConfig.FileInfo fileInfo) {
+        // 获取输入路径
+        String inputPath = fileInfo.getInputPath();
+        // 检查输入路径是否为空
+        if (StrUtil.isBlank(inputPath)) {
+            throw new MetaException("fileConfig.files.inputPath不能为空");
+        }
+
+        // 处理文件输出路径
+        String fileInfoOutputPath = fileInfo.getOutputPath();
+        if (StrUtil.isBlank(fileInfoOutputPath)) {
+            // 如果是ftl文件，去掉.ftl后缀作为输出路径
+            if (inputPath.endsWith(".ftl")) {
+                fileInfoOutputPath = inputPath.substring(0, inputPath.lastIndexOf(".ftl"));
+            } else {
+                fileInfoOutputPath = inputPath;
+            }
+            fileInfo.setOutputPath(fileInfoOutputPath);
+        }
+
+        String fileInfoType = fileInfo.getType();
+        if (StrUtil.isBlank(fileInfoType)) {
+            // 如果输入路径没有后缀，则设置为文件类型，否则设置为目录类型
+            if (StrUtil.isBlank(FileUtil.getSuffix(inputPath))) {
+                fileInfo.setType(FileTypeEnum.FILE.getCode());
+            } else {
+                fileInfo.setType(FileTypeEnum.DIR.getCode());
+            }
+        }
+        // 处理生成类型
+        String generateType = fileInfo.getGenerateType();
+        if (StrUtil.isBlank(generateType)) {
+            // 如果是ftl文件，设置为动态生成，否则设置为静态生成
+            if (inputPath.endsWith(".ftl")) {
+                fileInfo.setGenerateType(GenerateTypeEnum.DYNAMIC.getCode());
+            } else {
+                fileInfo.setGenerateType(GenerateTypeEnum.STATIC.getCode());
             }
         }
     }
