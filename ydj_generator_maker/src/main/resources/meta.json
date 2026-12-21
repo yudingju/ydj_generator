@@ -34,21 +34,21 @@
   "modelConfig": {
     "model": [
       {
-        "fileName": "loop",
+        "fieldName": "loop",
         "type": "boolean",
         "description": "是否循环生成",
         "defaultValue": true,
         "abbr": "l"
       },
       {
-        "fileName": "author",
+        "fieldName": "author",
         "type": "String",
         "description": "作者",
         "defaultValue": "ydj",
         "abbr": "a"
       },
       {
-        "fileName": "outputText",
+        "fieldName": "outputText",
         "type": "String",
         "description": "输出信息",
         "defaultValue": "输出内容：",
