@@ -1,9 +1,20 @@
 package ${basePackage}.generator.file;
 
+import ${basePackage}.model.DataModel;
 import freemarker.template.TemplateException;
 
 import java.io.File;
 import java.io.IOException;
+
+<#macro generateFile indent fileInfo>
+${indent}inputPath = new File(inputRootPath, "${fileInfo.inputPath}").getAbsolutePath();
+${indent}outputPath = new File(outputRootPath, "${fileInfo.outputPath}").getAbsolutePath();
+<#if fileInfo.generateType == "static">
+${indent}StaticFileGenerator.copyByHutool(inputPath, outputPath);
+<#else>
+${indent}DynamicFileGenerator.doGenerator(inputPath, outputPath, model);
+</#if>
+</#macro>
 
 /**
  * 核心生成器
@@ -17,34 +28,46 @@ public class FileGenerator {
      * @throws TemplateException
      * @throws IOException
      */
-    public static void doGenerate(Object model) throws TemplateException, IOException {
+    public static void doGenerate(DataModel model) throws TemplateException, IOException {
         String inputRootPath = "${fileConfig.inputRootPath}";
         String outputRootPath = "${fileConfig.outputPath}";
 
         String inputPath;
         String outputPath;
+        <#-- 获取模型变量 -->
+    <#list modelConfig.models as modelInfo>
+        <#-- 有分组 -->
+        <#if modelInfo.groupKey??>
+        <#list modelInfo.models as subModelInfo>
+        ${subModelInfo.type} ${subModelInfo.fieldName} = model.${modelInfo.groupKey}.${subModelInfo.fieldName};
+        </#list>
+        <#else>
+        ${modelInfo.type} ${modelInfo.fieldName} = model.${modelInfo.fieldName};
+        </#if>
+    </#list>
+
     <#list fileConfig.files as fileInfo>
-        <#if fileInfo.groupkey??>
+        <#if fileInfo.groupKey??>
+        // groupKey = ${fileInfo.groupKey}
         <#if fileInfo.condition??>
-        <#list fileInfo.files as fileInfo>
-        if(#{fileInfo.condition}){
-            inputPath = new File(inputRootPath, "${fileInfo.inputPath}").getAbsolutePath();
-            outputPath = new File(outputRootPath, "${fileInfo.outputPath}").getAbsolutePath();
-            <#if fileInfo.generateType == "static">
-            StaticFileGenerator.copyByHutool(inputPath, outputPath);
-            <#else>
-            DynamicFileGenerator.doGenerator(inputPath, outputPath, model);
-            </#if>
+        if (${fileInfo.condition}) {
+            <#list fileInfo.files as fileInfo>
+            <@generateFile fileInfo=fileInfo indent="            " />
+            </#list>
         }
+        <#else>
+        <#list fileInfo.files as fileInfo>
+        <@generateFile fileInfo=fileInfo indent="        " />
         </#list>
         </#if>
-        </#if>
-        inputPath = new File(inputRootPath, "${fileInfo.inputPath}").getAbsolutePath();
-        outputPath = new File(outputRootPath, "${fileInfo.outputPath}").getAbsolutePath();
-        <#if fileInfo.generateType == "static">
-        StaticFileGenerator.copyByHutool(inputPath, outputPath);
         <#else>
-        DynamicFileGenerator.doGenerator(inputPath, outputPath, model);
+        <#if fileInfo.condition??>
+        if(${fileInfo.condition}) {
+            <@generateFile fileInfo=fileInfo indent="            " />
+        }
+        <#else>
+        <@generateFile fileInfo=fileInfo indent="        " />
+        </#if>
         </#if>
     </#list>
     }

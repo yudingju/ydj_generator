@@ -24,21 +24,15 @@ public class DataModel {
      */
     public ${modelInfo.type} ${modelInfo.groupKey} = new ${modelInfo.type}();
 
-
-
-    /**
-        * ${modelInfo.description}
-        */
-       @Data
-       public static class ${modelInfo.type} {
+    @Data
+    public static class ${modelInfo.type} {
        <#list modelInfo.models as modelInfo>
-           <@generateModel indent="        " modelInfo=modelInfo />
-       </#list>
-       }
-
-       <#else>
-       <#-- 无分组 -->
-       <@generateModel indent="    " modelInfo=modelInfo />
-       </#if>
+          <@generateModel indent="        " modelInfo=modelInfo />
+      </#list>
+    }
+    <#else>
+    <#-- 无分组 -->
+    <@generateModel indent="    " modelInfo=modelInfo />
+    </#if>
 </#list>
 }

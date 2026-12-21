@@ -19,7 +19,10 @@ public class DataModel {
      */
     public boolean needGit;
 
-    public MainTemplate mainTemplate;
+    /**
+     * 核心模板
+     */
+    public MainTemplate mainTemplate = new MainTemplate();
 
     @Data
     public static class MainTemplate {
