@@ -73,7 +73,10 @@ public class MetaValidator {
         if (StrUtil.isNotBlank(groupKey)) { // 是分组,则取分组下的models进行校验
             // 获取分组下的所有模型列表
             List<Meta.ModelConfig.ModelInfo> models = modelInfo.getModels();
-
+            // 如果模型列表为空，直接返回
+            if (CollectionUtil.isEmpty(models)) {
+                return;
+            }
             // 生成中间参数，将每个模型的字段名转换为"--字段名"的格式，并用逗号连接
             String allArgsStr = models.stream()
                     .map(subModelInfo -> String.format("\"--%s\"", subModelInfo.getFieldName()))
@@ -164,10 +167,11 @@ public class MetaValidator {
         String fileInfoType = fileInfo.getType(); // 获取文件类型
         if (FileTypeEnum.GROUP.getCode().equals(fileInfoType)) { // 如果是分组，则递归处理子文件
             List<Meta.FileConfig.FileInfo> files = fileInfo.getFiles();
-            if (CollectionUtil.isNotEmpty(files)) {
-                for (Meta.FileConfig.FileInfo fileInfo1 : files) {
-                    validateFileInfoByGroup(fileInfo1);
-                }
+            if (CollectionUtil.isEmpty(files)) {
+                return;
+            }
+            for (Meta.FileConfig.FileInfo subFileInfo : files) {
+                validateFileInfoByGroup(subFileInfo);
             }
         } else {
             validateFileInfo(fileInfo);
