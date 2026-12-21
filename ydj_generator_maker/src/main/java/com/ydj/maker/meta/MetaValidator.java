@@ -55,10 +55,10 @@ public class MetaValidator {
         // 遍历模型信息列表
         for (Meta.ModelConfig.ModelInfo modelInfo : modelConfig.getModel()) {
             // 获取文件名
-            String fileName = modelInfo.getFileName();
+            String fieldName = modelInfo.getFieldName();
             // 检查文件名是否为空，为空则抛出异常
-            if (StrUtil.isBlank(fileName)) {
-                throw new MetaException("modelConfig.model.fileName不能为空");
+            if (StrUtil.isBlank(fieldName)) {
+                throw new MetaException("modelConfig.model.fieldName不能为空");
             }
             // 获取模型类型
             String type = modelInfo.getType();
