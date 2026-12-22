@@ -9,6 +9,10 @@ import cn.hutool.json.JSONUtil;
 import com.ydj.maker.meta.Meta;
 import com.ydj.maker.meta.enums.FileGenerateTypeEnum;
 import com.ydj.maker.meta.enums.FileTypeEnum;
+import com.ydj.maker.template.enums.FileFilterRangeEnum;
+import com.ydj.maker.template.enums.FileFilterRuleEnum;
+import com.ydj.maker.template.model.FileFilterConfig;
+import com.ydj.maker.template.model.TemplateMakerFileConfig;
 
 import java.io.File;
 import java.nio.file.Paths;
@@ -45,7 +49,23 @@ public class TemplateMaker {
 
         String fileInputPath1 = "src/main/java/com/ydj/springbootinit/common"; // 输入文件路径
         String fileInputPath2 = "src/main/java/com/ydj/springbootinit/controller"; // 输入文件路径
-        List<String> inputFilePathList = Arrays.asList(fileInputPath1, fileInputPath2);
+
+        TemplateMakerFileConfig templateMakerFileConfig = new TemplateMakerFileConfig();
+
+        TemplateMakerFileConfig.FileInfoConfig fileInfoConfig1 = new TemplateMakerFileConfig.FileInfoConfig();
+        fileInfoConfig1.setPath(fileInputPath1);
+        List<FileFilterConfig> fileFilterConfigList = new ArrayList<>();
+        FileFilterConfig.builder()
+                .range(FileFilterRangeEnum.FILE_NAME.getValue())
+                .rule(FileFilterRuleEnum.CONTAINS.getValue())
+                .value("Base")
+                .build();
+        fileInfoConfig1.setFilterConfigList(fileFilterConfigList);
+
+        TemplateMakerFileConfig.FileInfoConfig fileInfoConfig2 = new TemplateMakerFileConfig.FileInfoConfig();
+        fileInfoConfig2.setPath(fileInputPath2);
+
+        templateMakerFileConfig.setFiles(Arrays.asList(fileInfoConfig1, fileInfoConfig2));
 
         // 3. 输入模型参数信息
         Meta.ModelConfig.ModelInfo modelInfo = new Meta.ModelConfig.ModelInfo(); // 创建模型信息对象
@@ -60,7 +80,7 @@ public class TemplateMaker {
 //        String searchStr = "Sum: "; // 需要替换的字符串
         String searchStr = "BaseResponse"; // 需要替换的字符串
         // 复制目录并生成模板
-        long id = makeTempalte(meta, originProjectPath, inputFilePathList, modelInfo, searchStr, 1L);
+        long id = makeTempalte(meta, originProjectPath, templateMakerFileConfig, modelInfo, searchStr, 1L);
         System.out.println("id:" + id); // 输出生成的ID
     }
 
@@ -77,7 +97,7 @@ public class TemplateMaker {
      * @param id                模板ID，如果为null则生成新的ID
      * @return 返回使用的模板ID
      */
-    public static long makeTempalte(Meta meta, String originProjectPath, List<String> inputFilePathList, Meta.ModelConfig.ModelInfo modelInfo,
+    public static long makeTempalte(Meta meta, String originProjectPath, TemplateMakerFileConfig templateMakerFileConfig, Meta.ModelConfig.ModelInfo modelInfo,
                                     String searchStr, Long id) {
 
         // 如果没有传入id,则新生成一个id
@@ -106,10 +126,25 @@ public class TemplateMaker {
 
         // 二、使用字符串替换，生成模板文件
         List<Meta.FileConfig.FileInfo> fileInfoList = new ArrayList<>();
-        for (String inputFilePath : inputFilePathList) {
-            String inputFileAbsolutePath = sourceRootPath + File.separator + inputFilePath; // 输入文件绝对路径
+
+        List<TemplateMakerFileConfig.FileInfoConfig> fileInfoConfigList = templateMakerFileConfig.getFiles();
+        for (TemplateMakerFileConfig.FileInfoConfig fileInfoConfig : fileInfoConfigList) {
+            String inputPath = fileInfoConfig.getPath();
+
+            // 如果填的是相对路径，要改为绝对路径
+            if (!inputPath.startsWith(sourceRootPath)) {
+                inputPath = sourceRootPath + File.separator + inputPath; // 输入文件绝对路径
+            }
+
+            // 文件过滤器过滤后，只有文件，没有目录
+            List<File> fileList = FileFilter.doFilter(inputPath, fileInfoConfig.getFilterConfigList());
+            for (File file : fileList) {
+                Meta.FileConfig.FileInfo fileInfo = makeFileTemplate(modelInfo, searchStr, sourceRootPath, file);
+                fileInfoList.add(fileInfo);
+            }
+
             // 如果输入的路径是目录
-            if (FileUtil.isDirectory(inputFileAbsolutePath)) {
+            /*if (FileUtil.isDirectory(inputPath)) {
                 List<File> files = FileUtil.loopFiles(inputFileAbsolutePath);
                 for (File file : files) {
                     Meta.FileConfig.FileInfo fileInfo = makeFileTemplate(modelInfo, searchStr, sourceRootPath, file);
@@ -119,9 +154,8 @@ public class TemplateMaker {
                 // 输入的路径是文件
                 Meta.FileConfig.FileInfo fileInfo = makeFileTemplate(modelInfo, searchStr, sourceRootPath, new File(inputFileAbsolutePath));
                 fileInfoList.add(fileInfo);
-            }
+            }*/
         }
-
 
         // 三、生成配置文件
         // 元数据文件输出路径
