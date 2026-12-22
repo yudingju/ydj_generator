@@ -18,6 +18,8 @@ public class TemplateMakerFileConfig {
      */
     private List<FileInfoConfig> files;
 
+    private FileGroupConfig fileGroupConfig;
+
     /**
      * 文件信息配置内部类
      * 用于描述单个文件的路径和过滤规则
@@ -37,5 +39,13 @@ public class TemplateMakerFileConfig {
          * 用于定义对文件进行过滤的规则集合
          */
         private List<FileFilterConfig> filterConfigList;
+    }
+
+    @Data
+    public static class FileGroupConfig {
+        private String groupKey;
+        private String groupName;
+        private String condition;
+
     }
 }
