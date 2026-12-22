@@ -14,14 +14,12 @@ import com.ydj.maker.template.enums.FileFilterRangeEnum;
 import com.ydj.maker.template.enums.FileFilterRuleEnum;
 import com.ydj.maker.template.model.FileFilterConfig;
 import com.ydj.maker.template.model.TemplateMakerFileConfig;
+import com.ydj.maker.template.model.TemplateMakerModelConfig;
 import org.apache.commons.collections4.map.HashedMap;
 
 import java.io.File;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -52,9 +50,32 @@ public class TemplateMaker {
 
         String fileInputPath1 = "src/main/java/com/ydj/springbootinit/common"; // 输入文件路径
         String fileInputPath2 = "src/main/java/com/ydj/springbootinit/controller"; // 输入文件路径
+        String fileInputPath3 = "src/main/resources/application.yml"; // 输入文件路径
 
+        // 模型参数配置
+        TemplateMakerModelConfig templateMakerModelConfig = new TemplateMakerModelConfig();
+        TemplateMakerModelConfig.ModelGroupConfig modelGroupConfig = new TemplateMakerModelConfig.ModelGroupConfig();
+        modelGroupConfig.setGroupName("数据库配置");
+        modelGroupConfig.setGroupKey("mysql");
+        templateMakerModelConfig.setModelGroupConfig(modelGroupConfig);
+
+        // 模型配置
+        TemplateMakerModelConfig.ModelInfoConfig  modelInfoConfig1 = new TemplateMakerModelConfig.ModelInfoConfig();
+        modelInfoConfig1.setFieldName("url");
+        modelInfoConfig1.setType("String");
+        modelInfoConfig1.setDefaultValue("jdbc:mysql://localhost:3306/ydj?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai");
+        modelInfoConfig1.setReplaceText("jdbc:mysql://localhost:3306/ydj?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai");
+
+        TemplateMakerModelConfig.ModelInfoConfig  modelInfoConfig2 = new TemplateMakerModelConfig.ModelInfoConfig();
+        modelInfoConfig2.setFieldName("username");
+        modelInfoConfig2.setType("String");
+        modelInfoConfig2.setDefaultValue("root");
+        modelInfoConfig2.setReplaceText("root");
+        List<TemplateMakerModelConfig.ModelInfoConfig> modelInfoConfigList = Arrays.asList(modelInfoConfig1, modelInfoConfig2);
+        templateMakerModelConfig.setModels(modelInfoConfigList);
+
+        // 文件配置
         TemplateMakerFileConfig templateMakerFileConfig = new TemplateMakerFileConfig();
-
         TemplateMakerFileConfig.FileInfoConfig fileInfoConfig1 = new TemplateMakerFileConfig.FileInfoConfig();
         fileInfoConfig1.setPath(fileInputPath1);
         List<FileFilterConfig> fileFilterConfigList = new ArrayList<>();
@@ -68,7 +89,10 @@ public class TemplateMaker {
         TemplateMakerFileConfig.FileInfoConfig fileInfoConfig2 = new TemplateMakerFileConfig.FileInfoConfig();
         fileInfoConfig2.setPath(fileInputPath2);
 
-        templateMakerFileConfig.setFiles(Arrays.asList(fileInfoConfig1, fileInfoConfig2));
+        TemplateMakerFileConfig.FileInfoConfig fileInfoConfig3 = new TemplateMakerFileConfig.FileInfoConfig();
+        fileInfoConfig3.setPath(fileInputPath3);
+
+        templateMakerFileConfig.setFiles(Arrays.asList(fileInfoConfig1, fileInfoConfig2,fileInfoConfig3));
 
         // 设置分组配置
         TemplateMakerFileConfig.FileGroupConfig fileGroupConfig = new TemplateMakerFileConfig.FileGroupConfig();
@@ -90,25 +114,24 @@ public class TemplateMaker {
 //        String searchStr = "Sum: "; // 需要替换的字符串
         String searchStr = "BaseResponse"; // 需要替换的字符串
         // 复制目录并生成模板
-        long id = makeTempalte(meta, originProjectPath, templateMakerFileConfig, modelInfo, searchStr, 1L);
+        long id = makeTempalte(meta, originProjectPath, templateMakerFileConfig, templateMakerModelConfig, searchStr, 1L);
         System.out.println("id:" + id); // 输出生成的ID
     }
 
 
     /**
-     * 制作模板方法
-     * 根据传入的元数据、项目路径等信息生成模板
+     * 制作模板的方法，用于生成模板文件和配置信息
      *
-     * @param meta              元数据对象，包含模板的基本信息
-     * @param originProjectPath 原始项目路径
-     * @param inputFilePathList 输入文件路径列表
-     * @param modelInfo         模型配置信息
-     * @param searchStr         搜索字符串，用于模板替换
-     * @param id                模板ID，如果为null则生成新的ID
-     * @return 返回使用的模板ID
+     * @param meta                     元数据对象，包含模板的基本信息
+     * @param originProjectPath        原始项目的路径
+     * @param templateMakerFileConfig  文件配置信息，用于指定需要制作模板的文件
+     * @param templateMakerModelConfig 模型配置信息，用于指定模板中需要替换的模型
+     * @param searchStr                搜索字符串，用于文件过滤
+     * @param id                       模板的唯一标识，如果为null则自动生成
+     * @return 返回使用的模板id值
      */
-    public static long makeTempalte(Meta meta, String originProjectPath, TemplateMakerFileConfig templateMakerFileConfig, Meta.ModelConfig.ModelInfo modelInfo,
-                                    String searchStr, Long id) {
+    public static long makeTempalte(Meta meta, String originProjectPath, TemplateMakerFileConfig templateMakerFileConfig,
+                                    TemplateMakerModelConfig templateMakerModelConfig, String searchStr, Long id) {
 
         // 如果没有传入id,则新生成一个id
         if (id == null) {
@@ -135,36 +158,24 @@ public class TemplateMaker {
         sourceRootPath = sourceRootPath.replaceAll("\\\\", "/");
 
         // 二、使用字符串替换，生成模板文件
-        List<Meta.FileConfig.FileInfo> fileInfoList = new ArrayList<>();
-
         List<TemplateMakerFileConfig.FileInfoConfig> fileInfoConfigList = templateMakerFileConfig.getFiles();
+
+        List<Meta.FileConfig.FileInfo> newFileInfoList = new ArrayList<>();
         for (TemplateMakerFileConfig.FileInfoConfig fileInfoConfig : fileInfoConfigList) {
-            String inputPath = fileInfoConfig.getPath();
+            String inputFilePath = fileInfoConfig.getPath();
 
             // 如果填的是相对路径，要改为绝对路径
-            if (!inputPath.startsWith(sourceRootPath)) {
-                inputPath = sourceRootPath + File.separator + inputPath; // 输入文件绝对路径
+            if (!inputFilePath.startsWith(sourceRootPath)) {
+                inputFilePath = sourceRootPath + File.separator + inputFilePath; // 输入文件绝对路径
             }
 
             // 文件过滤器过滤后，只有文件，没有目录
-            List<File> fileList = FileFilter.doFilter(inputPath, fileInfoConfig.getFilterConfigList());
+            List<File> fileList = FileFilter.doFilter(inputFilePath, fileInfoConfig.getFilterConfigList());
             for (File file : fileList) {
-                Meta.FileConfig.FileInfo fileInfo = makeFileTemplate(modelInfo, searchStr, sourceRootPath, file);
-                fileInfoList.add(fileInfo);
+                Meta.FileConfig.FileInfo fileInfo = makeFileTemplate(templateMakerModelConfig, sourceRootPath, file);
+                newFileInfoList.add(fileInfo);
             }
 
-            // 如果输入的路径是目录
-            /*if (FileUtil.isDirectory(inputPath)) {
-                List<File> files = FileUtil.loopFiles(inputFileAbsolutePath);
-                for (File file : files) {
-                    Meta.FileConfig.FileInfo fileInfo = makeFileTemplate(modelInfo, searchStr, sourceRootPath, file);
-                    fileInfoList.add(fileInfo);
-                }
-            } else {
-                // 输入的路径是文件
-                Meta.FileConfig.FileInfo fileInfo = makeFileTemplate(modelInfo, searchStr, sourceRootPath, new File(inputFileAbsolutePath));
-                fileInfoList.add(fileInfo);
-            }*/
         }
 
         // 如果是文件组
@@ -181,9 +192,40 @@ public class TemplateMaker {
             groupFileInfo.setGroupKey(groupKey);
             groupFileInfo.setGroupName(groupName);
             // 文件全放到一个分组内
-            groupFileInfo.setFiles(fileInfoList);
-            fileInfoList = new ArrayList<>();
-            fileInfoList.add(groupFileInfo);
+            groupFileInfo.setFiles(newFileInfoList);
+            newFileInfoList = new ArrayList<>();
+            newFileInfoList.add(groupFileInfo);
+        }
+
+
+        // 处理模型信息
+        List<TemplateMakerModelConfig.ModelInfoConfig> models = templateMakerModelConfig.getModels();
+        List<Meta.ModelConfig.ModelInfo> inputModelInfoList = models.stream().map(modelInfoConfig -> {
+            Meta.ModelConfig.ModelInfo modelInfo = new Meta.ModelConfig.ModelInfo();
+            BeanUtil.copyProperties(modelInfoConfig, modelInfo);
+            return modelInfo;
+        }).collect(Collectors.toList());
+
+        // 本次新增的模型配置列表
+        List<Meta.ModelConfig.ModelInfo> newModelInfoList = new ArrayList<>();
+
+        // 如果是模型组
+        TemplateMakerModelConfig.ModelGroupConfig modelGroupConfig = templateMakerModelConfig.getModelGroupConfig();
+        if (modelGroupConfig != null) {
+            String condition = modelGroupConfig.getCondition();
+            String groupKey = modelGroupConfig.getGroupKey();
+            String groupName = modelGroupConfig.getGroupName();
+            Meta.ModelConfig.ModelInfo groupModelInfo = new Meta.ModelConfig.ModelInfo();
+            groupModelInfo.setGroupKey(groupKey);
+            groupModelInfo.setGroupName(groupName);
+            groupModelInfo.setCondition(condition);
+
+            // 模型放到一个分组内
+            groupModelInfo.setModels(inputModelInfoList);
+            newModelInfoList.add(groupModelInfo);
+        } else {
+            // 不分组，添加所有的模型信息到列表
+            newModelInfoList.addAll(inputModelInfoList);
         }
 
 
@@ -198,14 +240,14 @@ public class TemplateMaker {
             meta = oldMeta;
 
             // 追加配置参数
-            List<Meta.FileConfig.FileInfo> files = meta.getFileConfig().getFiles(); // 添加文件信息
-            files.addAll(fileInfoList);
-            List<Meta.ModelConfig.ModelInfo> models = meta.getModelConfig().getModels(); // 添加模型信息
-            models.add(modelInfo);
+            List<Meta.FileConfig.FileInfo> fileInfoList = meta.getFileConfig().getFiles(); // 添加文件信息
+            fileInfoList.addAll(newFileInfoList);
+            List<Meta.ModelConfig.ModelInfo> modelInfoList = meta.getModelConfig().getModels(); // 添加模型信息
+            modelInfoList.addAll(newModelInfoList);
 
             // 配置去重
-            meta.getFileConfig().setFiles(distinctFiles(files)); // 文件信息去重
-            meta.getModelConfig().setModels(distinctModels(models)); // 模型信息去重
+            meta.getFileConfig().setFiles(distinctFiles(fileInfoList)); // 文件信息去重
+            meta.getModelConfig().setModels(distinctModels(modelInfoList)); // 模型信息去重
         } else {
             // 首次制作，创建新的元数据配置
             Meta.FileConfig fileConfig = new Meta.FileConfig();
@@ -213,13 +255,13 @@ public class TemplateMaker {
             fileConfig.setSourceRootPath(sourceRootPath);
             List<Meta.FileConfig.FileInfo> fileInfos = new ArrayList<>();
             fileConfig.setFiles(fileInfos); // 添加文件信息
-            fileInfos.addAll(fileInfoList);
+            fileInfos.addAll(newFileInfoList);
 
             Meta.ModelConfig modelConfig = new Meta.ModelConfig();
             meta.setModelConfig(modelConfig);
             List<Meta.ModelConfig.ModelInfo> modelInfoList = new ArrayList<>();
             modelConfig.setModels(modelInfoList); // 添加模型信息
-            modelInfoList.add(modelInfo);
+            modelInfoList.addAll(newModelInfoList);
         }
 
         // 输出元信息文件
@@ -230,7 +272,7 @@ public class TemplateMaker {
 
 
     // 文件去重
-    public static List<Meta.FileConfig.FileInfo> distinctFiles(List<Meta.FileConfig.FileInfo> files) {
+    private static List<Meta.FileConfig.FileInfo> distinctFiles(List<Meta.FileConfig.FileInfo> files) {
         // 有分组的，以组为单位划分
         Map<String, List<Meta.FileConfig.FileInfo>> groupKeyFileInfoListMap = files.stream().
                 filter(fileInfo -> StrUtil.isNotBlank(fileInfo.getGroupKey()))
@@ -259,31 +301,75 @@ public class TemplateMaker {
                 .collect(Collectors.toList());
         resultList.addAll(new ArrayList<>(noGroupFileInfoList.stream()
                 .collect(
-                    Collectors.toMap(Meta.FileConfig.FileInfo::getInputPath, o -> o, (e, r) -> r
-                    )
-                 ).values()));
+                        Collectors.toMap(Meta.FileConfig.FileInfo::getInputPath, o -> o, (e, r) -> r
+                        )
+                ).values()));
 
         return resultList;
     }
 
-    // 模型信息去重
-    public static List<Meta.ModelConfig.ModelInfo> distinctModels(List<Meta.ModelConfig.ModelInfo> files) {
-        ArrayList<Meta.ModelConfig.ModelInfo> modelInfos = new ArrayList<>(files.stream().collect(Collectors.toMap(Meta.ModelConfig.ModelInfo::getFieldName, a -> a, (k1, k2) -> k2)).values());
-        return modelInfos;
+    /**
+     * 模型去重
+     *
+     * @param modelInfoList
+     * @return
+     */
+    private static List<Meta.ModelConfig.ModelInfo> distinctModels(List<Meta.ModelConfig.ModelInfo> modelInfoList) {
+        // 策略：同分组内模型 merge，不同分组保留
+
+        // 1. 有分组的，以组为单位划分
+        Map<String, List<Meta.ModelConfig.ModelInfo>> groupKeyModelInfoListMap = modelInfoList
+                .stream()
+                .filter(modelInfo -> StrUtil.isNotBlank(modelInfo.getGroupKey()))
+                .collect(
+                        Collectors.groupingBy(Meta.ModelConfig.ModelInfo::getGroupKey)
+                );
+
+
+        // 2. 同组内的模型配置合并
+        // 保存每个组对应的合并后的对象 map
+        Map<String, Meta.ModelConfig.ModelInfo> groupKeyMergedModelInfoMap = new HashMap<>();
+        for (Map.Entry<String, List<Meta.ModelConfig.ModelInfo>> entry : groupKeyModelInfoListMap.entrySet()) {
+            List<Meta.ModelConfig.ModelInfo> tempModelInfoList = entry.getValue();
+            List<Meta.ModelConfig.ModelInfo> newModelInfoList = new ArrayList<>(tempModelInfoList.stream()
+                    .flatMap(modelInfo -> modelInfo.getModels().stream())
+                    .collect(
+                            Collectors.toMap(Meta.ModelConfig.ModelInfo::getFieldName, o -> o, (e, r) -> r)
+                    ).values());
+
+            // 使用新的 group 配置
+            Meta.ModelConfig.ModelInfo newModelInfo = CollUtil.getLast(tempModelInfoList);
+            newModelInfo.setModels(newModelInfoList);
+            String groupKey = entry.getKey();
+            groupKeyMergedModelInfoMap.put(groupKey, newModelInfo);
+        }
+
+        // 3. 将模型分组添加到结果列表
+        List<Meta.ModelConfig.ModelInfo> resultList = new ArrayList<>(groupKeyMergedModelInfoMap.values());
+
+        // 4. 将未分组的模型添加到结果列表
+        List<Meta.ModelConfig.ModelInfo> noGroupModelInfoList = modelInfoList.stream().filter(modelInfo -> StrUtil.isBlank(modelInfo.getGroupKey()))
+                .collect(Collectors.toList());
+        resultList.addAll(new ArrayList<>(noGroupModelInfoList.stream()
+                .collect(
+                        Collectors.toMap(Meta.ModelConfig.ModelInfo::getFieldName, o -> o, (e, r) -> r)
+                ).values()));
+        return resultList;
     }
 
 
     /**
      * 制作文件模板的方法
+     * 根据输入文件和模板配置生成模板文件，并返回文件配置信息
      *
-     * @param modelInfo      模型配置信息
-     * @param searchStr      要被替换的字符串
-     * @param sourceRootPath 源根路径
-     * @param inputFile      输入文件
-     * @return 文件配置信息对象
+     * @param templateMakerModelConfig 模板制作模型配置对象
+     * @param sourceRootPath           源文件根路径
+     * @param inputFile                输入文件对象
+     * @return Meta.FileConfig.FileInfo 文件配置信息对象
      */
-    private static Meta.FileConfig.FileInfo makeFileTemplate(Meta.ModelConfig.ModelInfo modelInfo, String searchStr,
-                                                             String sourceRootPath, File inputFile) {
+    private static Meta.FileConfig.FileInfo makeFileTemplate(TemplateMakerModelConfig templateMakerModelConfig
+            , String sourceRootPath, File inputFile) {
+
         // 要挖坑的文件绝对路径（用于制作模板）
         // 注意 win 系统需要对路径进行转义
         String fileInputAbsolutePath = inputFile.getAbsolutePath().replaceAll("\\\\", "/"); // 获取输入文件的绝对路径并进行路径分隔符统一
@@ -302,9 +388,22 @@ public class TemplateMaker {
             fileContent = FileUtil.readUtf8String(fileInputAbsolutePath);
         }
 
-        // 生成替换字符串（使用FreeMarker语法）
-        String replacement = String.format("${%s}", modelInfo.getFieldName()); // 执行字符串替换
-        String newFileContent = StrUtil.replace(fileContent, searchStr, replacement);
+        // 支持多个模型，对同一个文件的内容，遍历模型进行多轮替换
+        TemplateMakerModelConfig.ModelGroupConfig modelGroupConfig = templateMakerModelConfig.getModelGroupConfig();
+        String newFileContent = fileContent;
+        String replacement;
+        for (TemplateMakerModelConfig.ModelInfoConfig modelInfoConfig : templateMakerModelConfig.getModels()) {
+            // 不是分组
+            if (modelInfoConfig == null) {
+                replacement = String.format("${%s}", modelInfoConfig.getFieldName()); // 执行字符串替换
+            } else {
+                // 是分组
+                String groupKey = modelGroupConfig.getGroupKey();
+                // 注意挖坑要多一个层级
+                replacement = String.format("${%s.%s}", groupKey, modelInfoConfig.getFieldName()); // 执行字符串替换
+            }
+            newFileContent = StrUtil.replace(newFileContent, modelInfoConfig.getReplaceText(), replacement);
+        }
 
         // 文件配置信息 // 创建文件配置信息对象
         Meta.FileConfig.FileInfo fileInfo = new Meta.FileConfig.FileInfo(); // 设置输入路径
