@@ -13,6 +13,7 @@ import com.ydj.maker.meta.enums.FileTypeEnum;
 import java.io.File;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -30,8 +31,8 @@ public class TemplateMaker {
     public static void main(String[] args) {
         // 一、输入信息
         // 1. 输入项目基本信息
-        String name = "acm-template-generator"; // 项目名称
-        String description = "ACM 示例模板生成器"; // 项目描述
+        String name = "Spring Boot"; // 项目名称
+        String description = "Spring Boot 示例模板生成器"; // 项目描述
 
         // 1. 构造配置参数
         Meta meta = new Meta(); // 创建元数据对象
@@ -40,9 +41,11 @@ public class TemplateMaker {
 
         // 2. 指定原始项目路径
         String projectPath = System.getProperty("user.dir"); // 获取当前工作目录
-        String originProjectPath = projectPath + File.separator + "ydj_generator_demo_project/acm-template"; // 原始项目路径
+        String originProjectPath = projectPath + File.separator + "ydj_generator_demo_project/springboot-init"; // 原始项目路径
 
-        String fileInputPath = "src/com/ydj/acm/MainTemplate.java"; // 输入文件路径
+        String fileInputPath1 = "src/main/java/com/ydj/springbootinit/common"; // 输入文件路径
+        String fileInputPath2 = "src/main/java/com/ydj/springbootinit/controller"; // 输入文件路径
+        List<String> inputFilePathList = Arrays.asList(fileInputPath1, fileInputPath2);
 
         // 3. 输入模型参数信息
         Meta.ModelConfig.ModelInfo modelInfo = new Meta.ModelConfig.ModelInfo(); // 创建模型信息对象
@@ -55,24 +58,26 @@ public class TemplateMaker {
         modelInfo.setDefaultValue(""); // 设置默认值
 
 //        String searchStr = "Sum: "; // 需要替换的字符串
-        String searchStr = "MainTemplate"; // 需要替换的字符串
+        String searchStr = "BaseResponse"; // 需要替换的字符串
         // 复制目录并生成模板
-        long id = makeTempalte(meta, originProjectPath, fileInputPath, modelInfo, searchStr, 1L);
+        long id = makeTempalte(meta, originProjectPath, inputFilePathList, modelInfo, searchStr, 1L);
         System.out.println("id:" + id); // 输出生成的ID
     }
 
+
     /**
-     * 创建模板文件并生成配置信息
+     * 制作模板方法
+     * 根据传入的元数据、项目路径等信息生成模板
      *
-     * @param meta              元数据信息，包含项目的基本配置，作为模板的基础
-     * @param originProjectPath 原始项目路径，需要处理的源文件
-     * @param inputFilePath     输入文件路径，包含字段配置
-     * @param modelInfo         模型信息
-     * @param searchStr         需要替换的字符串
-     * @param id                唯一标识符，如果为null则自动生成
-     * @return 返回使用的id值
+     * @param meta              元数据对象，包含模板的基本信息
+     * @param originProjectPath 原始项目路径
+     * @param inputFilePathList 输入文件路径列表
+     * @param modelInfo         模型配置信息
+     * @param searchStr         搜索字符串，用于模板替换
+     * @param id                模板ID，如果为null则生成新的ID
+     * @return 返回使用的模板ID
      */
-    public static long makeTempalte(Meta meta, String originProjectPath, String inputFilePath, Meta.ModelConfig.ModelInfo modelInfo,
+    public static long makeTempalte(Meta meta, String originProjectPath, List<String> inputFilePathList, Meta.ModelConfig.ModelInfo modelInfo,
                                     String searchStr, Long id) {
 
         // 如果没有传入id,则新生成一个id
@@ -99,35 +104,27 @@ public class TemplateMaker {
         // 注意 win 系统需要对路径进行转义
         sourceRootPath = sourceRootPath.replaceAll("\\\\", "/");
 
-        String fileInputPath = inputFilePath; // 输入文件路径
-        String fileOutputPath = fileInputPath + ".ftl"; // 输出文件路径（模板文件）
-
         // 二、使用字符串替换，生成模板文件
-        String fileInputAbsolutePath = sourceRootPath + File.separator + fileInputPath; // 输入文件绝对路径
-        String fileOutputAbsolutePath = sourceRootPath + File.separator + fileOutputPath; // 输出文件绝对路径
-
-        String fileContent = null; // 文件内容
-        // 如果已有模板文件，则说明不是首次制作，则在模板的基础上再次挖坑
-        if (FileUtil.exist(fileOutputAbsolutePath)) {
-            fileContent = FileUtil.readUtf8String(fileOutputAbsolutePath); // 读取已有模板文件内容
-        } else {
-            fileContent = FileUtil.readUtf8String(fileInputAbsolutePath); // 读取输入文件内容
+        List<Meta.FileConfig.FileInfo> fileInfoList = new ArrayList<>();
+        for (String inputFilePath : inputFilePathList) {
+            String inputFileAbsolutePath = sourceRootPath + File.separator + inputFilePath; // 输入文件绝对路径
+            // 如果输入的路径是目录
+            if (FileUtil.isDirectory(inputFileAbsolutePath)) {
+                List<File> files = FileUtil.loopFiles(inputFileAbsolutePath);
+                for (File file : files) {
+                    Meta.FileConfig.FileInfo fileInfo = makeFileTemplate(modelInfo, searchStr, sourceRootPath, file);
+                    fileInfoList.add(fileInfo);
+                }
+            } else {
+                // 输入的路径是文件
+                Meta.FileConfig.FileInfo fileInfo = makeFileTemplate(modelInfo, searchStr, sourceRootPath, new File(inputFileAbsolutePath));
+                fileInfoList.add(fileInfo);
+            }
         }
 
-        String replacement = String.format("${%s}", modelInfo.getFieldName()); // 替换字符串 // 执行字符串替换
-        String newFileContent = StrUtil.replace(fileContent, searchStr, replacement);
 
-        // 输出模板文件 // 将新内容写入模板文件
-        FileUtil.writeUtf8String(newFileContent, fileOutputAbsolutePath);
-
-        // 文件配置信息
-        Meta.FileConfig.FileInfo fileInfo = new Meta.FileConfig.FileInfo(); // 设置输入路径
-        fileInfo.setInputPath(fileInputPath); // 设置输出路径
-        fileInfo.setOutputPath(fileOutputPath); // 设置文件类型
-        fileInfo.setType(FileTypeEnum.FILE.getCode()); // 设置生成类型
-        fileInfo.setGenerateType(FileGenerateTypeEnum.DYNAMIC.getCode());
-
-        // 三、生成配置文件 // 元数据文件输出路径
+        // 三、生成配置文件
+        // 元数据文件输出路径
         String metaOutputPath = sourceRootPath + File.separator + "meta.json";
 
         // 如果已有meta文件，说明不是首次制作，则在meta的基础上修改
@@ -135,34 +132,33 @@ public class TemplateMaker {
             Meta oldMeta = JSONUtil.toBean(FileUtil.readUtf8String(metaOutputPath), Meta.class); // 复制属性
             BeanUtil.copyProperties(meta, oldMeta, CopyOptions.create().ignoreNullValue());
             meta = oldMeta;
+
             // 追加配置参数
             List<Meta.FileConfig.FileInfo> files = meta.getFileConfig().getFiles(); // 添加文件信息
-            files.add(fileInfo);
+            files.addAll(fileInfoList);
             List<Meta.ModelConfig.ModelInfo> models = meta.getModelConfig().getModels(); // 添加模型信息
             models.add(modelInfo);
 
-            // 配置去重 // 文件信息去重
-            meta.getFileConfig().setFiles(distinctFiles(files)); // 模型信息去重
-            meta.getModelConfig().setModels(distinctModels(models));
-
-            // 首次制作，创建新的元数据配置
+            // 配置去重
+            meta.getFileConfig().setFiles(distinctFiles(files)); // 文件信息去重
+            meta.getModelConfig().setModels(distinctModels(models)); // 模型信息去重
         } else {
+            // 首次制作，创建新的元数据配置
             Meta.FileConfig fileConfig = new Meta.FileConfig();
             meta.setFileConfig(fileConfig); // 设置源根路径
             fileConfig.setSourceRootPath(sourceRootPath);
-            List<Meta.FileConfig.FileInfo> fileInfoList = new ArrayList<>();
-            fileConfig.setFiles(fileInfoList); // 添加文件信息
-            fileInfoList.add(fileInfo);
+            List<Meta.FileConfig.FileInfo> fileInfos = new ArrayList<>();
+            fileConfig.setFiles(fileInfos); // 添加文件信息
+            fileInfos.addAll(fileInfoList);
 
             Meta.ModelConfig modelConfig = new Meta.ModelConfig();
             meta.setModelConfig(modelConfig);
             List<Meta.ModelConfig.ModelInfo> modelInfoList = new ArrayList<>();
             modelConfig.setModels(modelInfoList); // 添加模型信息
             modelInfoList.add(modelInfo);
-
-
         }
-        // 2. 输出元信息文件 // 将元数据写入文件
+
+        // 输出元信息文件
         FileUtil.writeUtf8String(JSONUtil.toJsonPrettyStr(meta), metaOutputPath);
         // 返回使用的id值
         return id;
@@ -180,4 +176,56 @@ public class TemplateMaker {
         ArrayList<Meta.ModelConfig.ModelInfo> modelInfos = new ArrayList<>(files.stream().collect(Collectors.toMap(Meta.ModelConfig.ModelInfo::getFieldName, a -> a, (k1, k2) -> k2)).values());
         return modelInfos;
     }
+
+
+    /**
+     * 制作文件模板的方法
+     *
+     * @param modelInfo      模型配置信息
+     * @param searchStr      要被替换的字符串
+     * @param sourceRootPath 源根路径
+     * @param inputFile      输入文件
+     * @return 文件配置信息对象
+     */
+    private static Meta.FileConfig.FileInfo makeFileTemplate(Meta.ModelConfig.ModelInfo modelInfo, String searchStr,
+                                                             String sourceRootPath, File inputFile) {
+        // 要挖坑的文件绝对路径（用于制作模板）
+        // 注意 win 系统需要对路径进行转义
+        String fileInputAbsolutePath = inputFile.getAbsolutePath().replaceAll("\\\\", "/"); // 获取输入文件的绝对路径并进行路径分隔符统一
+        String fileOutputAbsolutePath = fileInputAbsolutePath + ".ftl"; // 设置输出文件的绝对路径（添加.ftl后缀）
+
+        // 文件输入输出相对路径（用于生成配置）
+        String fileInputPath = fileInputAbsolutePath.replace(sourceRootPath + "/", ""); // 获取输入文件的相对路径
+        String fileOutputPath = fileInputPath + ".ftl"; // 设置输出文件的相对路径（添加.ftl后缀）
+
+        // 使用字符串替换，生成模板文件
+        String fileContent; // 用于存储文件内容
+        // 如果已有模板文件，说明不是第一次制作，则在模板基础上再次挖坑
+        if (FileUtil.exist(fileOutputAbsolutePath)) { // 检查模板文件是否已存在
+            fileContent = FileUtil.readUtf8String(fileOutputAbsolutePath); // 读取已存在的模板文件内容
+        } else { // 读取原始文件内容
+            fileContent = FileUtil.readUtf8String(fileInputAbsolutePath);
+        }
+
+        // 生成替换字符串（使用FreeMarker语法）
+        String replacement = String.format("${%s}", modelInfo.getFieldName()); // 执行字符串替换
+        String newFileContent = StrUtil.replace(fileContent, searchStr, replacement);
+
+        // 文件配置信息 // 创建文件配置信息对象
+        Meta.FileConfig.FileInfo fileInfo = new Meta.FileConfig.FileInfo(); // 设置输入路径
+        fileInfo.setInputPath(fileInputPath); // 设置输出路径
+        fileInfo.setOutputPath(fileOutputPath); // 设置文件类型
+        fileInfo.setType(FileTypeEnum.FILE.getCode()); // 设置生成类型
+
+        if (newFileContent.equals(fileContent)) { // 如果文件内容没有变化，则说明没有挖坑，则设置为静态文件
+            fileInfo.setOutputPath(fileInputPath);
+            fileInfo.setGenerateType(FileGenerateTypeEnum.STATIC.getCode()); // 返回文件配置信息对象
+        } else {
+            fileInfo.setGenerateType(FileGenerateTypeEnum.DYNAMIC.getCode()); // 返回文件配置信息对象
+            // 输出模板文件 // 将处理后的内容写入模板文件
+            FileUtil.writeUtf8String(newFileContent, fileOutputAbsolutePath);
+        }
+        return fileInfo;
+    }
+
 }
