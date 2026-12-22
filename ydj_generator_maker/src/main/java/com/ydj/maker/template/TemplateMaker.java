@@ -60,13 +60,13 @@ public class TemplateMaker {
         templateMakerModelConfig.setModelGroupConfig(modelGroupConfig);
 
         // 模型配置
-        TemplateMakerModelConfig.ModelInfoConfig  modelInfoConfig1 = new TemplateMakerModelConfig.ModelInfoConfig();
+        TemplateMakerModelConfig.ModelInfoConfig modelInfoConfig1 = new TemplateMakerModelConfig.ModelInfoConfig();
         modelInfoConfig1.setFieldName("url");
         modelInfoConfig1.setType("String");
         modelInfoConfig1.setDefaultValue("jdbc:mysql://localhost:3306/ydj?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai");
         modelInfoConfig1.setReplaceText("jdbc:mysql://localhost:3306/ydj?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai");
 
-        TemplateMakerModelConfig.ModelInfoConfig  modelInfoConfig2 = new TemplateMakerModelConfig.ModelInfoConfig();
+        TemplateMakerModelConfig.ModelInfoConfig modelInfoConfig2 = new TemplateMakerModelConfig.ModelInfoConfig();
         modelInfoConfig2.setFieldName("username");
         modelInfoConfig2.setType("String");
         modelInfoConfig2.setDefaultValue("root");
@@ -92,7 +92,7 @@ public class TemplateMaker {
         TemplateMakerFileConfig.FileInfoConfig fileInfoConfig3 = new TemplateMakerFileConfig.FileInfoConfig();
         fileInfoConfig3.setPath(fileInputPath3);
 
-        templateMakerFileConfig.setFiles(Arrays.asList(fileInfoConfig1, fileInfoConfig2,fileInfoConfig3));
+        templateMakerFileConfig.setFiles(Arrays.asList(fileInfoConfig1, fileInfoConfig2, fileInfoConfig3));
 
         // 设置分组配置
         TemplateMakerFileConfig.FileGroupConfig fileGroupConfig = new TemplateMakerFileConfig.FileGroupConfig();
@@ -112,9 +112,9 @@ public class TemplateMaker {
         modelInfo.setDefaultValue(""); // 设置默认值
 
 //        String searchStr = "Sum: "; // 需要替换的字符串
-        String searchStr = "BaseResponse"; // 需要替换的字符串
+//        String searchStr = "BaseResponse"; // 需要替换的字符串
         // 复制目录并生成模板
-        long id = makeTempalte(meta, originProjectPath, templateMakerFileConfig, templateMakerModelConfig, searchStr, 1L);
+        long id = makeTempalte(meta, originProjectPath, templateMakerFileConfig, templateMakerModelConfig, 1L);
         System.out.println("id:" + id); // 输出生成的ID
     }
 
@@ -126,12 +126,11 @@ public class TemplateMaker {
      * @param originProjectPath        原始项目的路径
      * @param templateMakerFileConfig  文件配置信息，用于指定需要制作模板的文件
      * @param templateMakerModelConfig 模型配置信息，用于指定模板中需要替换的模型
-     * @param searchStr                搜索字符串，用于文件过滤
      * @param id                       模板的唯一标识，如果为null则自动生成
      * @return 返回使用的模板id值
      */
     public static long makeTempalte(Meta meta, String originProjectPath, TemplateMakerFileConfig templateMakerFileConfig,
-                                    TemplateMakerModelConfig templateMakerModelConfig, String searchStr, Long id) {
+                                    TemplateMakerModelConfig templateMakerModelConfig, Long id) {
 
         // 如果没有传入id,则新生成一个id
         if (id == null) {
