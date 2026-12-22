@@ -5,7 +5,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
 import com.ydj.maker.meta.enums.FileTypeEnum;
-import com.ydj.maker.meta.enums.GenerateTypeEnum;
+import com.ydj.maker.meta.enums.FileGenerateTypeEnum;
 import com.ydj.maker.meta.enums.ModelTypeEnum;
 
 import java.nio.file.Paths;
@@ -212,9 +212,9 @@ public class MetaValidator {
         if (StrUtil.isBlank(generateType)) {
             // 如果是ftl文件，设置为动态生成，否则设置为静态生成
             if (inputPath.endsWith(".ftl")) {
-                fileInfo.setGenerateType(GenerateTypeEnum.DYNAMIC.getCode());
+                fileInfo.setGenerateType(FileGenerateTypeEnum.DYNAMIC.getCode());
             } else {
-                fileInfo.setGenerateType(GenerateTypeEnum.STATIC.getCode());
+                fileInfo.setGenerateType(FileGenerateTypeEnum.STATIC.getCode());
             }
         }
     }

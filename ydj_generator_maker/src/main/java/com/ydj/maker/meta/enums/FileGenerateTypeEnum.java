@@ -4,7 +4,7 @@ package com.ydj.maker.meta.enums;
  * 枚举类：GenerateTypeEnum
  * 用于定义生成类型的枚举，包含静态生成和动态生成两种类型
  */
-public enum GenerateTypeEnum {
+public enum FileGenerateTypeEnum {
 
     /**
      * 静态生成类型
@@ -27,7 +27,7 @@ public enum GenerateTypeEnum {
      *
      * @param code 生成类型对应的编码
      */
-    GenerateTypeEnum(String code) {
+    FileGenerateTypeEnum(String code) {
         this.code = code;
     }
 
