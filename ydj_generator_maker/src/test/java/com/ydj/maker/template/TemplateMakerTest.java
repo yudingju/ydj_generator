@@ -1,10 +1,13 @@
 package com.ydj.maker.template;
 
+import cn.hutool.core.io.resource.ResourceUtil;
+import cn.hutool.json.JSONUtil;
 import com.ydj.maker.meta.Meta;
 import com.ydj.maker.meta.enums.FileTypeEnum;
 import com.ydj.maker.template.enums.FileFilterRangeEnum;
 import com.ydj.maker.template.enums.FileFilterRuleEnum;
 import com.ydj.maker.template.model.FileFilterConfig;
+import com.ydj.maker.template.model.TemplateMakerConfig;
 import com.ydj.maker.template.model.TemplateMakerFileConfig;
 import com.ydj.maker.template.model.TemplateMakerModelConfig;
 import junit.framework.TestCase;
@@ -113,6 +116,15 @@ public class TemplateMakerTest extends TestCase {
         templateMakerModelConfig.setModels(modelInfoConfigList);
 
         long id = TemplateMaker.makeTemplate(meta, originProjectPath, templateMakerFileConfig, templateMakerModelConfig, 1L);
+        System.out.println(id);
+    }
+
+    @Test
+    public void testMainWithJson() {
+        String templateStr = ResourceUtil.readUtf8Str("templateMaker.json");
+        TemplateMakerConfig templateMakerConfig = JSONUtil.toBean(templateStr, TemplateMakerConfig.class);
+        templateMakerConfig.setId(1L);
+        long id = TemplateMaker.makeTemplate(templateMakerConfig);
         System.out.println(id);
     }
 }

@@ -13,6 +13,7 @@ import com.ydj.maker.meta.enums.FileTypeEnum;
 import com.ydj.maker.template.enums.FileFilterRangeEnum;
 import com.ydj.maker.template.enums.FileFilterRuleEnum;
 import com.ydj.maker.template.model.FileFilterConfig;
+import com.ydj.maker.template.model.TemplateMakerConfig;
 import com.ydj.maker.template.model.TemplateMakerFileConfig;
 import com.ydj.maker.template.model.TemplateMakerModelConfig;
 import org.apache.commons.collections4.map.HashedMap;
@@ -34,7 +35,7 @@ public class TemplateMaker {
      * @param args 命令行参数
      */
     public static void main(String[] args) {
-        // 一、输入信息
+       /* // 一、输入信息
         // 1. 输入项目基本信息
         String name = "Spring Boot"; // 项目名称
         String description = "Spring Boot 示例模板生成器"; // 项目描述
@@ -104,9 +105,32 @@ public class TemplateMaker {
 
         // 复制目录并生成模板
         long id = makeTemplate(meta, originProjectPath, templateMakerFileConfig, templateMakerModelConfig, 1L);
-        System.out.println("id:" + id); // 输出生成的ID
+        System.out.println("id:" + id); // 输出生成的ID*/
+
     }
 
+    /**
+     * 创建模板的方法
+     *
+     * @param templateMakerConfig 模板制作配置对象，包含创建模板所需的各种配置信息
+     * @return 返回创建的模板ID
+     */
+    public static long makeTemplate(TemplateMakerConfig templateMakerConfig) {
+        // 从配置对象中获取模板ID
+        Long id = templateMakerConfig.getId();
+        // 从配置对象中获取元数据信息
+        Meta meta = templateMakerConfig.getMeta();
+        // 从配置对象中获取原始项目路径
+        String originProjectPath = templateMakerConfig.getOriginProjectPath();
+        // 从配置对象中获取文件配置信息
+        TemplateMakerFileConfig fileConfig = templateMakerConfig.getFileConfig();
+        // 从配置对象中获取模型配置信息
+        TemplateMakerModelConfig modelConfig = templateMakerConfig.getModelConfig();
+        // 调用makeTemplate方法创建模板，传入元数据、项目路径、文件配置、模型配置和ID
+        id = makeTemplate(meta, originProjectPath, fileConfig, modelConfig, id);
+        // 返回创建的模板ID
+        return id;
+    }
 
     /**
      * 制作模板的方法，用于生成模板文件和配置信息

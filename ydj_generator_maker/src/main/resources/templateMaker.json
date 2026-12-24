@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "name": "Spring Boot",
+    "description": "Spring Boot 示例模板生成器"
+  },
+  "originProjectPath": "../../../ydj_generator_demo_project/springboot-init",
+  "fileConfig": {
+    "files": [
+      {
+        "path": "src/main/java/com/ydj/springbootinit/common"
+      }
+    ]
+  },
+  "modelConfig": {
+    "models": [
+      {
+        "fieldName": "className",
+        "type": "String",
+        "defaultValue": true,
+        "replaceText": "BaseResponse"
+      }
+    ]
+  }
+}
