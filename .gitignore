@@ -1,6 +1,7 @@
 ### custom template
 .idea
 .temp
+ydj_generator_maker/.temp
 ydj_generator_basic/.idea
 ydj_generator_basic/target
 ydj_generator_maker/.idea

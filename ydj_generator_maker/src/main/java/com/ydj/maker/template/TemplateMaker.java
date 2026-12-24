@@ -159,6 +159,7 @@ public class TemplateMaker {
 
             // 文件过滤器过滤后，只有文件，没有目录
             List<File> fileList = FileFilter.doFilter(inputFilePath, fileInfoConfig.getFilterConfigList());
+
             // 过滤掉已经生成的ftl文件模板
             fileList = fileList.stream().filter(file -> !file.getAbsolutePath().endsWith(".ftl")).collect(Collectors.toList());
             for (File file : fileList) {
@@ -221,7 +222,7 @@ public class TemplateMaker {
 
         // 三、生成配置文件
         // 元数据文件输出路径
-        String metaOutputPath = sourceRootPath + File.separator + "meta.json";
+        String metaOutputPath = templatePath + File.separator + "meta.json";
 
         // 如果已有meta文件，说明不是首次制作，则在meta的基础上修改
         if (FileUtil.exist(metaOutputPath)) { // 读取已有元数据
@@ -274,7 +275,7 @@ public class TemplateMaker {
             List<Meta.FileConfig.FileInfo> tempFileInfoList = entry.getValue();
             List<Meta.FileConfig.FileInfo> newFileInfoList = new ArrayList<>(tempFileInfoList.stream().
                     flatMap(fileInfo -> fileInfo.getFiles().stream()).
-                    collect(Collectors.toMap(Meta.FileConfig.FileInfo::getInputPath, o -> o, (e, r) -> r)).values());
+                    collect(Collectors.toMap(Meta.FileConfig.FileInfo::getOutputPath, o -> o, (e, r) -> r)).values());
 
             // 使用新的group配置
             Meta.FileConfig.FileInfo newFileInfo = CollUtil.getLast(tempFileInfoList);
@@ -291,7 +292,7 @@ public class TemplateMaker {
                 .collect(Collectors.toList());
         resultList.addAll(new ArrayList<>(noGroupFileInfoList.stream()
                 .collect(
-                        Collectors.toMap(Meta.FileConfig.FileInfo::getInputPath, o -> o, (e, r) -> r
+                        Collectors.toMap(Meta.FileConfig.FileInfo::getOutputPath, o -> o, (e, r) -> r
                         )
                 ).values()));
 
@@ -397,10 +398,11 @@ public class TemplateMaker {
             newFileContent = StrUtil.replace(newFileContent, modelInfoConfig.getReplaceText(), replacement);
         }
 
-        // 文件配置信息 // 创建文件配置信息对象
+        // 文件配置信息
+        // 这里是给代码生成器使用的配置信息，所以应该是ftl文件为输入路径，
         Meta.FileConfig.FileInfo fileInfo = new Meta.FileConfig.FileInfo(); // 设置输入路径
-        fileInfo.setInputPath(fileInputPath); // 设置输出路径
-        fileInfo.setOutputPath(fileOutputPath); // 设置文件类型
+        fileInfo.setInputPath(fileOutputPath); // 设置输出路径
+        fileInfo.setOutputPath(fileInputPath); // 设置文件类型
         fileInfo.setType(FileTypeEnum.FILE.getCode()); // 设置生成类型
         fileInfo.setGenerateType(FileGenerateTypeEnum.DYNAMIC.getCode()); // 默认为动态生成
 
@@ -408,7 +410,7 @@ public class TemplateMaker {
         // 如果之前没有模板文件，且文件没有修改内容，为静态
         if (!hasTemplateFile) { // 如果之前没有模板文件，且文件没有修改内容，为静态
             if (contentEquals) { // 如果文件内容没有变化，则说明没有挖坑，则设置为静态文件
-                fileInfo.setOutputPath(fileInputPath);
+                fileInfo.setInputPath(fileInputPath);
                 fileInfo.setGenerateType(FileGenerateTypeEnum.STATIC.getCode()); // 返回文件配置信息对象
             } else {
                 // 输出模板文件
