@@ -46,7 +46,7 @@ public class TemplateMaker {
 
         // 2. 指定原始项目路径
         String projectPath = System.getProperty("user.dir"); // 获取当前工作目录
-        String originProjectPath = projectPath + File.separator + "ydj_generator_demo_project/springboot-init"; // 原始项目路径
+        String originProjectPath = new File(projectPath).getParent() + File.separator + "ydj_generator_demo_project/springboot-init"; // 原始项目路径
 
         String fileInputPath1 = "src/main/java/com/ydj/springbootinit/common"; // 输入文件路径
         String fileInputPath2 = "src/main/java/com/ydj/springbootinit/controller"; // 输入文件路径
@@ -71,6 +71,7 @@ public class TemplateMaker {
         modelInfoConfig2.setType("String");
         modelInfoConfig2.setDefaultValue("root");
         modelInfoConfig2.setReplaceText("root");
+
         List<TemplateMakerModelConfig.ModelInfoConfig> modelInfoConfigList = Arrays.asList(modelInfoConfig1, modelInfoConfig2);
         templateMakerModelConfig.setModels(modelInfoConfigList);
 
@@ -101,20 +102,8 @@ public class TemplateMaker {
         fileGroupConfig.setCondition("outputText");
         templateMakerFileConfig.setFileGroupConfig(fileGroupConfig);
 
-        // 3. 输入模型参数信息
-        Meta.ModelConfig.ModelInfo modelInfo = new Meta.ModelConfig.ModelInfo(); // 创建模型信息对象
-//        modelInfo.setFieldName("outputText"); // 设置字段名
-//        modelInfo.setType("String"); // 设置字段类型
-//        modelInfo.setDefaultValue("sum = "); // 设置默认值
-
-        modelInfo.setFieldName("className"); // 设置字段名
-        modelInfo.setType("String"); // 设置字段类型
-        modelInfo.setDefaultValue(""); // 设置默认值
-
-//        String searchStr = "Sum: "; // 需要替换的字符串
-//        String searchStr = "BaseResponse"; // 需要替换的字符串
         // 复制目录并生成模板
-        long id = makeTempalte(meta, originProjectPath, templateMakerFileConfig, templateMakerModelConfig, 1L);
+        long id = makeTemplate(meta, originProjectPath, templateMakerFileConfig, templateMakerModelConfig, 1L);
         System.out.println("id:" + id); // 输出生成的ID
     }
 
@@ -129,7 +118,7 @@ public class TemplateMaker {
      * @param id                       模板的唯一标识，如果为null则自动生成
      * @return 返回使用的模板id值
      */
-    public static long makeTempalte(Meta meta, String originProjectPath, TemplateMakerFileConfig templateMakerFileConfig,
+    public static long makeTemplate(Meta meta, String originProjectPath, TemplateMakerFileConfig templateMakerFileConfig,
                                     TemplateMakerModelConfig templateMakerModelConfig, Long id) {
 
         // 如果没有传入id,则新生成一个id
@@ -170,6 +159,8 @@ public class TemplateMaker {
 
             // 文件过滤器过滤后，只有文件，没有目录
             List<File> fileList = FileFilter.doFilter(inputFilePath, fileInfoConfig.getFilterConfigList());
+            // 过滤掉已经生成的ftl文件模板
+            fileList = fileList.stream().filter(file -> !file.getAbsolutePath().endsWith(".ftl")).collect(Collectors.toList());
             for (File file : fileList) {
                 Meta.FileConfig.FileInfo fileInfo = makeFileTemplate(templateMakerModelConfig, sourceRootPath, file);
                 newFileInfoList.add(fileInfo);
@@ -381,7 +372,9 @@ public class TemplateMaker {
         // 使用字符串替换，生成模板文件
         String fileContent; // 用于存储文件内容
         // 如果已有模板文件，说明不是第一次制作，则在模板基础上再次挖坑
-        if (FileUtil.exist(fileOutputAbsolutePath)) { // 检查模板文件是否已存在
+
+        boolean hasTemplateFile = FileUtil.exist(fileOutputAbsolutePath); // 检查模板文件是否已存在
+        if (hasTemplateFile) { // 检查模板文件是否已存在
             fileContent = FileUtil.readUtf8String(fileOutputAbsolutePath); // 读取已存在的模板文件内容
         } else { // 读取原始文件内容
             fileContent = FileUtil.readUtf8String(fileInputAbsolutePath);
@@ -393,7 +386,7 @@ public class TemplateMaker {
         String replacement;
         for (TemplateMakerModelConfig.ModelInfoConfig modelInfoConfig : templateMakerModelConfig.getModels()) {
             // 不是分组
-            if (modelInfoConfig == null) {
+            if (modelGroupConfig == null) {
                 replacement = String.format("${%s}", modelInfoConfig.getFieldName()); // 执行字符串替换
             } else {
                 // 是分组
@@ -409,15 +402,29 @@ public class TemplateMaker {
         fileInfo.setInputPath(fileInputPath); // 设置输出路径
         fileInfo.setOutputPath(fileOutputPath); // 设置文件类型
         fileInfo.setType(FileTypeEnum.FILE.getCode()); // 设置生成类型
+        fileInfo.setGenerateType(FileGenerateTypeEnum.DYNAMIC.getCode()); // 默认为动态生成
 
-        if (newFileContent.equals(fileContent)) { // 如果文件内容没有变化，则说明没有挖坑，则设置为静态文件
+        boolean contentEquals = newFileContent.equals(fileContent); // 检查文件内容是否相等
+        // 如果之前没有模板文件，且文件没有修改内容，为静态
+        if (!hasTemplateFile) { // 如果之前没有模板文件，且文件没有修改内容，为静态
+            if (contentEquals) { // 如果文件内容没有变化，则说明没有挖坑，则设置为静态文件
+                fileInfo.setOutputPath(fileInputPath);
+                fileInfo.setGenerateType(FileGenerateTypeEnum.STATIC.getCode()); // 返回文件配置信息对象
+            } else {
+                // 输出模板文件
+                FileUtil.writeUtf8String(newFileContent, fileOutputAbsolutePath);
+            }
+        } else if (!contentEquals) {
+            FileUtil.writeUtf8String(newFileContent, fileOutputAbsolutePath);
+        }
+        /*if (newFileContent.equals(fileContent)) { // 如果文件内容没有变化，则说明没有挖坑，则设置为静态文件
             fileInfo.setOutputPath(fileInputPath);
             fileInfo.setGenerateType(FileGenerateTypeEnum.STATIC.getCode()); // 返回文件配置信息对象
         } else {
             fileInfo.setGenerateType(FileGenerateTypeEnum.DYNAMIC.getCode()); // 返回文件配置信息对象
             // 输出模板文件 // 将处理后的内容写入模板文件
             FileUtil.writeUtf8String(newFileContent, fileOutputAbsolutePath);
-        }
+        }*/
         return fileInfo;
     }
 
