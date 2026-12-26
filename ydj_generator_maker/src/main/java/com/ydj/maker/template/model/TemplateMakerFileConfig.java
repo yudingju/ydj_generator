@@ -35,6 +35,11 @@ public class TemplateMakerFileConfig {
         private String path;
 
         /**
+         * 文件过滤器配置
+         */
+        private String condition;
+
+        /**
          * 文件过滤器配置列表
          * 用于定义对文件进行过滤的规则集合
          */

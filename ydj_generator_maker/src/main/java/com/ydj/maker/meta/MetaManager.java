@@ -51,7 +51,8 @@ public class MetaManager {
      */
     private static Meta initMeta() {
         // 读取meta.json配置文件内容为字符串
-        String metaJson = ResourceUtil.readUtf8Str("meta.json");
+//        String metaJson = ResourceUtil.readUtf8Str("meta.json");
+        String metaJson = ResourceUtil.readUtf8Str("springboot-init-meta.json");
         // 将JSON字符串转换为Meta对象
         Meta meta = JSONUtil.toBean(metaJson, Meta.class);
         // 校验必输项和填充默认值

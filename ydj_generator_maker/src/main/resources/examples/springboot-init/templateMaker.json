@@ -1,0 +1,8 @@
+{
+  "id": 1,
+  "meta": {
+    "name": "springboot-init-generator",
+    "description": "Spring Boot 示例模板生成器"
+  },
+  "originProjectPath": "../../../ydj_generator_demo_project/springboot-init"
+}
