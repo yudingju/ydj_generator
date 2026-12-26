@@ -1,2 +1,2 @@
 #!/bin/bash
-java -jar ./ydj_generator_basic/target/ydj_generator_basic-1.0-SNAPSHOT-jar-with-dependencies.jar "$@"
+java -jar ./ydj-generator-basic/target/ydj-generator-basic-1.0-SNAPSHOT-jar-with-dependencies.jar "$@"

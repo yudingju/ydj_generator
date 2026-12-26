@@ -1,6 +1,6 @@
 truncate table user;
-INSERT INTO user (id, userAccount, userPassword, userName, userAvatar, userProfile, userRole) VALUES (1, 'ydj', 'b0dd3697a192885d7c055db46155b26a', '程序员鱼皮', 'https://gw.alipayobjects.com/zos/rmsportal/BiazfanxmamNRoxxVxka.png', '我有一头小毛驴我从来也不骑', 'admin');
-INSERT INTO user (id, userAccount, userPassword, userName, userAvatar, userProfile, userRole) VALUES (2, 'ydj2', 'b0dd3697a192885d7c055db46155b26a', '普通鱼皮', 'https://gw.alipayobjects.com/zos/rmsportal/BiazfanxmamNRoxxVxka.png', '我有一头小毛驴我从来也不骑', 'user');
+INSERT INTO user (id, userAccount, userPassword, userName, userAvatar, userProfile, userRole) VALUES (1, 'ydj', 'e674f84f834b225e992a1eab4d36221f', '程序员鱼皮', 'https://gw.alipayobjects.com/zos/rmsportal/BiazfanxmamNRoxxVxka.png', '我有一头小毛驴我从来也不骑', 'admin');
+INSERT INTO user (id, userAccount, userPassword, userName, userAvatar, userProfile, userRole) VALUES (2, 'ydj2', 'e674f84f834b225e992a1eab4d36221f', '普通鱼皮', 'https://gw.alipayobjects.com/zos/rmsportal/BiazfanxmamNRoxxVxka.png', '我有一头小毛驴我从来也不骑', 'user');
 
 truncate table generator;
 INSERT INTO generator (id, name, description, basePackage, version, author, tags, picture, fileConfig, modelConfig, distPath, status, userId) VALUES (1, 'ACM 模板项目', 'ACM 模板项目生成器', 'com.ydj', '1.0', '程序员鱼皮', '["Java"]', 'https://pic.code-nav.cn/migrate_image/f22a0535d56b9513066da1e2ea02fd7c.webp', '{}', '{}', null, 0, 1);

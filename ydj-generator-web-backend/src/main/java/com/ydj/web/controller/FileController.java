@@ -37,8 +37,8 @@ public class FileController {
     @Resource
     private UserService userService;
 
-    @Resource
-    private CosManager cosManager;
+//    @Resource
+//    private CosManager cosManager;
 
     /**
      * 文件上传
@@ -48,7 +48,7 @@ public class FileController {
      * @param request
      * @return
      */
-    @PostMapping("/upload")
+   /* @PostMapping("/upload")
     public BaseResponse<String> uploadFile(@RequestPart("file") MultipartFile multipartFile,
             UploadFileRequest uploadFileRequest, HttpServletRequest request) {
         String biz = uploadFileRequest.getBiz();
@@ -82,7 +82,7 @@ public class FileController {
                 }
             }
         }
-    }
+    }*/
 
     /**
      * 校验文件

@@ -1,7 +1,7 @@
 package com.ydj.web.model.vo;
 
 import cn.hutool.json.JSONUtil;
-import com.ydj.web.meta.Meta;
+import com.ydj.maker.meta.Meta;
 import com.ydj.web.model.entity.Generator;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;

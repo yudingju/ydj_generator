@@ -1,11 +1,13 @@
 ### custom template
 .idea
 .temp
-ydj_generator_maker/.temp
-ydj_generator_basic/.idea
-ydj_generator_basic/target
-ydj_generator_maker/.idea
-ydj_generator_maker/target
+ydj-generator-maker/.temp
+ydj-generator-maker/.idea
+ydj-generator-maker/target
+
+ydj-generator-basic/.idea
+ydj-generator-basic/target
+
 
 
 ### Java template

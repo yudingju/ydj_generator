@@ -1,6 +1,6 @@
 package com.ydj.web.model.dto.generator;
 
-import com.ydj.web.meta.Meta;
+import com.ydj.maker.meta.Meta;
 import lombok.Data;
 
 import java.io.Serializable;
