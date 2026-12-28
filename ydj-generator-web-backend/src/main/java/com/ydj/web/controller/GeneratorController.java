@@ -53,6 +53,7 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * 帖子接口
+ *
  */
 @RestController
 @RequestMapping("/generator")
@@ -65,11 +66,12 @@ public class GeneratorController {
     @Resource
     private UserService userService;
 
-//    @Resource
-//    private CosManager cosManager;
+    @Resource
+    private CosManager cosManager;
 
     @Resource
     private CacheManager cacheManager;
+
 
     // region 增删改查
 
@@ -88,12 +90,17 @@ public class GeneratorController {
         Generator generator = new Generator();
         BeanUtils.copyProperties(generatorAddRequest, generator);
         List<String> tags = generatorAddRequest.getTags();
-        if (tags != null) {
-            generator.setTags(JSONUtil.toJsonStr(tags));
-        }
+        generator.setTags(JSONUtil.toJsonStr(tags));
+        Meta.FileConfig fileConfig = generatorAddRequest.getFileConfig();
+        generator.setFileConfig(JSONUtil.toJsonStr(fileConfig));
+        Meta.ModelConfig modelConfig = generatorAddRequest.getModelConfig();
+        generator.setModelConfig(JSONUtil.toJsonStr(modelConfig));
+
+        // 参数校验
         generatorService.validGenerator(generator, true);
         User loginUser = userService.getLoginUser(request);
         generator.setUserId(loginUser.getId());
+        generator.setStatus(0);
         boolean result = generatorService.save(generator);
         ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
         long newGeneratorId = generator.getId();
@@ -140,9 +147,12 @@ public class GeneratorController {
         Generator generator = new Generator();
         BeanUtils.copyProperties(generatorUpdateRequest, generator);
         List<String> tags = generatorUpdateRequest.getTags();
-        if (tags != null) {
-            generator.setTags(JSONUtil.toJsonStr(tags));
-        }
+        generator.setTags(JSONUtil.toJsonStr(tags));
+        Meta.FileConfig fileConfig = generatorUpdateRequest.getFileConfig();
+        generator.setFileConfig(JSONUtil.toJsonStr(fileConfig));
+        Meta.ModelConfig modelConfig = generatorUpdateRequest.getModelConfig();
+        generator.setModelConfig(JSONUtil.toJsonStr(modelConfig));
+
         // 参数校验
         generatorService.validGenerator(generator, false);
         long id = generatorUpdateRequest.getId();
@@ -188,6 +198,35 @@ public class GeneratorController {
     }
 
     /**
+     * 分页获取列表（封装类）
+     *
+     * @param generatorQueryRequest
+     * @param request
+     * @return
+     */
+    @PostMapping("/list/page/vo")
+    public BaseResponse<Page<GeneratorVO>> listGeneratorVOByPage(@RequestBody GeneratorQueryRequest generatorQueryRequest,
+                                                                 HttpServletRequest request) {
+        long current = generatorQueryRequest.getCurrent();
+        long size = generatorQueryRequest.getPageSize();
+        // 限制爬虫
+        ThrowUtils.throwIf(size > 20, ErrorCode.PARAMS_ERROR);
+        StopWatch stopWatch = new StopWatch();
+        stopWatch.start();
+        Page<Generator> generatorPage = generatorService.page(new Page<>(current, size),
+                generatorService.getQueryWrapper(generatorQueryRequest));
+        stopWatch.stop();
+        System.out.println("查询生成器：" + stopWatch.getTotalTimeMillis());
+
+        stopWatch = new StopWatch();
+        stopWatch.start();
+        Page<GeneratorVO> generatorVOPage = generatorService.getGeneratorVOPage(generatorPage, request);
+        stopWatch.stop();
+        System.out.println("查询关联数据：" + stopWatch.getTotalTimeMillis());
+        return ResultUtils.success(generatorVOPage);
+    }
+
+    /**
      * 快速分页获取列表（封装类）
      *
      * @param generatorQueryRequest
@@ -226,24 +265,6 @@ public class GeneratorController {
         return ResultUtils.success(generatorVOPage);
     }
 
-    /**
-     * 分页获取列表（封装类）
-     *
-     * @param generatorQueryRequest
-     * @param request
-     * @return
-     */
-    @PostMapping("/list/page/vo")
-    public BaseResponse<Page<GeneratorVO>> listGeneratorVOByPage(@RequestBody GeneratorQueryRequest generatorQueryRequest,
-                                                                 HttpServletRequest request) {
-        long current = generatorQueryRequest.getCurrent();
-        long size = generatorQueryRequest.getPageSize();
-        // 限制爬虫
-        ThrowUtils.throwIf(size > 20, ErrorCode.PARAMS_ERROR);
-        Page<Generator> generatorPage = generatorService.page(new Page<>(current, size),
-                generatorService.getQueryWrapper(generatorQueryRequest));
-        return ResultUtils.success(generatorService.getGeneratorVOPage(generatorPage, request));
-    }
 
     /**
      * 分页获取当前用户创建的资源列表
@@ -269,6 +290,7 @@ public class GeneratorController {
         return ResultUtils.success(generatorService.getGeneratorVOPage(generatorPage, request));
     }
 
+    // endregion
 
     /**
      * 编辑（用户）
@@ -285,9 +307,12 @@ public class GeneratorController {
         Generator generator = new Generator();
         BeanUtils.copyProperties(generatorEditRequest, generator);
         List<String> tags = generatorEditRequest.getTags();
-        if (tags != null) {
-            generator.setTags(JSONUtil.toJsonStr(tags));
-        }
+        generator.setTags(JSONUtil.toJsonStr(tags));
+        Meta.FileConfig fileConfig = generatorEditRequest.getFileConfig();
+        generator.setFileConfig(JSONUtil.toJsonStr(fileConfig));
+        Meta.ModelConfig modelConfig = generatorEditRequest.getModelConfig();
+        generator.setModelConfig(JSONUtil.toJsonStr(modelConfig));
+
         // 参数校验
         generatorService.validGenerator(generator, false);
         User loginUser = userService.getLoginUser(request);
@@ -300,6 +325,11 @@ public class GeneratorController {
             throw new BusinessException(ErrorCode.NO_AUTH_ERROR);
         }
         boolean result = generatorService.updateById(generator);
+        // 清理缓存
+        if (result) {
+            String cacheFileDir = getCacheFileDir(id);
+            FileUtil.del(cacheFileDir);
+        }
         return ResultUtils.success(result);
     }
 
@@ -309,7 +339,7 @@ public class GeneratorController {
      * @param id
      * @return
      */
-   /* @GetMapping("/download")
+    @GetMapping("/download")
     public void downloadGeneratorById(long id, HttpServletRequest request, HttpServletResponse response) throws IOException {
         if (id <= 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);
@@ -363,7 +393,7 @@ public class GeneratorController {
                 cosObjectInput.close();
             }
         }
-    }*/
+    }
 
     /**
      * 使用代码生成器
@@ -373,7 +403,7 @@ public class GeneratorController {
      * @param response
      * @return
      */
-    /*@PostMapping("/use")
+    @PostMapping("/use")
     public void useGenerator(@RequestBody GeneratorUseRequest generatorUseRequest, HttpServletRequest request, HttpServletResponse response) throws IOException {
         // 获取用户输入的请求参数
         Long id = generatorUseRequest.getId();
@@ -505,7 +535,7 @@ public class GeneratorController {
         CompletableFuture.runAsync(() -> {
             FileUtil.del(tempDirPath);
         });
-    }*/
+    }
 
     /**
      * 制作代码生成器
@@ -515,7 +545,7 @@ public class GeneratorController {
      * @param response
      * @return
      */
-    /*@PostMapping("/make")
+    @PostMapping("/make")
     public void makeGenerator(@RequestBody GeneratorMakeRequest generatorMakeRequest, HttpServletRequest request, HttpServletResponse response) throws IOException {
         // 1) 输入参数
         Meta meta = generatorMakeRequest.getMeta();
@@ -585,14 +615,14 @@ public class GeneratorController {
             FileUtil.del(tempDirPath);
         });
     }
-*/
+
     /**
      * 缓存代码生成器
      *
      * @param generatorCacheRequest
      * @return
      */
-    /*@PostMapping("/cache")
+    @PostMapping("/cache")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public void cacheGenerator(@RequestBody GeneratorCacheRequest generatorCacheRequest, HttpServletRequest request, HttpServletResponse response) throws IOException {
         if (generatorCacheRequest == null || generatorCacheRequest.getId() <= 0) {
@@ -617,8 +647,7 @@ public class GeneratorController {
         } catch (Exception e) {
             throw new BusinessException(ErrorCode.SYSTEM_ERROR, "生成器下载失败");
         }
-    }*/
-
+    }
 
     /**
      * 获取缓存文件路径
@@ -659,4 +688,5 @@ public class GeneratorController {
         String tempDirPath = String.format("%s/.temp/cache/%s", projectPath, id);
         return tempDirPath;
     }
+
 }

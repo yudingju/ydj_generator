@@ -22,7 +22,7 @@ import java.util.concurrent.Executors;
 /**
  * Cos 对象存储操作
  */
-//@Component
+@Component
 public class CosManager {
 
     @Resource

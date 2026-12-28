@@ -37,6 +37,8 @@ public class UserController {
     @Resource
     private UserService userService;
 
+    // region 登录相关
+
     /**
      * 用户注册
      *
@@ -106,6 +108,10 @@ public class UserController {
         return ResultUtils.success(userService.getLoginUserVO(user));
     }
 
+    // endregion
+
+    // region 增删改查
+
     /**
      * 创建用户
      *
@@ -121,8 +127,8 @@ public class UserController {
         }
         User user = new User();
         BeanUtils.copyProperties(userAddRequest, user);
-        // 默认密码 12345678
-        String defaultPassword = "12345678";
+        // 默认密码 123456
+        String defaultPassword = "123456";
         String encryptPassword = DigestUtils.md5DigestAsHex((SALT + defaultPassword).getBytes());
         user.setUserPassword(encryptPassword);
         boolean result = userService.save(user);
