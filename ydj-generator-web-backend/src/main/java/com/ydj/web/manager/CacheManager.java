@@ -11,10 +11,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * 多级缓存
  *
- * @author <a href="https://github.com/liyupi">程序员鱼皮</a>
- * @from <a href="https://yupi.icu">编程导航知识星球</a>
  */
-//@Component
+@Component
 public class CacheManager {
 
     @Resource

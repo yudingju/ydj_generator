@@ -68,8 +68,8 @@ public class GeneratorController {
 //    @Resource
 //    private CosManager cosManager;
 
-//    @Resource
-//    private CacheManager cacheManager;
+    @Resource
+    private CacheManager cacheManager;
 
     // region 增删改查
 
@@ -194,7 +194,7 @@ public class GeneratorController {
      * @param request
      * @return
      */
-   /* @PostMapping("/list/page/vo/fast")
+    @PostMapping("/list/page/vo/fast")
     public BaseResponse<Page<GeneratorVO>> listGeneratorVOByPageFast(@RequestBody GeneratorQueryRequest generatorQueryRequest,
                                                                      HttpServletRequest request) {
         long current = generatorQueryRequest.getCurrent();
@@ -224,7 +224,7 @@ public class GeneratorController {
         // 写入缓存
         cacheManager.put(cacheKey, generatorVOPage);
         return ResultUtils.success(generatorVOPage);
-    }*/
+    }
 
     /**
      * 分页获取列表（封装类）

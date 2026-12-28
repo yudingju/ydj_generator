@@ -20,7 +20,7 @@ public class TemplateMakerTest {
         // 一、输入信息
         // 1. 输入项目基本信息
         Meta meta = new Meta(); // 创建元数据对象
-        meta.setName("Spring Boot"); // 设置项目名称
+        meta.setName("springboot-init-generator"); // 设置项目名称
         meta.setDescription("Spring Boot 示例模板生成器"); // 设置项目描述
 
         // 2. 指定原始项目路径
@@ -55,7 +55,7 @@ public class TemplateMakerTest {
     public void testMain2() {
 
         Meta meta = new Meta(); // 创建元数据对象
-        meta.setName("Spring Boot"); // 设置项目名称
+        meta.setName("springboot-init-generator"); // 设置项目名称
         meta.setDescription("Spring Boot 示例模板生成器"); // 设置项目描述
 
         String projectPath = System.getProperty("user.dir");
@@ -86,7 +86,7 @@ public class TemplateMakerTest {
     public void testMain3() {
 
         Meta meta = new Meta(); // 创建元数据对象
-        meta.setName("Spring Boot"); // 设置项目名称
+        meta.setName("springboot-init-generator"); // 设置项目名称
         meta.setDescription("Spring Boot 示例模板生成器"); // 设置项目描述
 
         String projectPath = System.getProperty("user.dir");
