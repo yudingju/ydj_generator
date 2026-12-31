@@ -19,17 +19,17 @@ spring:
   # todo 需替换配置
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/ydj
+    url: jdbc:mysql://localhost:3306/ydj?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
     username: root
     password: 123456
   # Redis 配置
-  # todo 需替换配置，然后取消注释
   redis:
-    database: 1
+    database: 0
     host: localhost
     port: 6379
     timeout: 5000
     password: 123456
+    username: ydj
   # 文件上传
   servlet:
     multipart:
@@ -58,10 +58,13 @@ mybatis-plus:
       logic-delete-field: isDelete # 全局逻辑删除的实体字段名
       logic-delete-value: 1 # 逻辑已删除值（默认为 1）
       logic-not-delete-value: 0 # 逻辑未删除值（默认为 0）
-
 # 接口文档配置
 knife4j:
   enable: true
+  basic:
+    enable: true # 设为 false 即可关闭账号密码验证
+    username: root
+    password: 123456
   openapi:
     title: "接口文档"
     version: 1.0
@@ -71,22 +74,22 @@ knife4j:
         api-rule-resources:
           - com.ydj.web.controller
 # xxl-job 配置
-#xxl:
-#  job:
-#    admin:
+xxl:
+  job:
+    admin:
       # xxl-job admin address list, such as "http://address" or "http://address01,http://address02"
-#      addresses: http://127.0.0.1:8080/xxl-job-admin
+      addresses: http://127.0.0.1:8080/xxl-job-admin
     # xxl-job, access token
-#    accessToken: default_token
-#    executor:
+    accessToken: default_token
+    executor:
       # xxl-job executor appname
-#      appname: ydj-generator-web-backend
+      appname: ydj-generator-web-backend
       # xxl-job executor registry-address: default use address to registry , otherwise use ip:port if address is null
-#      address:
+      address:
       # xxl-job executor server-info
-#      ip:
-#      port: 9999
+      ip:
+      port: 9999
       # xxl-job executor log-path
-#      logpath: logs/jobhandler
+      logpath: logs/jobhandler
       # xxl-job executor log-retention-days
-#      logretentiondays: 30
+      logretentiondays: 30
