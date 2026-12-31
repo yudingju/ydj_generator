@@ -65,10 +65,6 @@ mybatis-plus:
 # 接口文档配置
 knife4j:
   enable: true
-  basic:
-    enable: true # 设为 false 即可关闭账号密码验证
-    username: root
-    password: 123456
   openapi:
     title: "接口文档"
     version: 1.0
