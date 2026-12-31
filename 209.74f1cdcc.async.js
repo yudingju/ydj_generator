@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkydj_antd_frontend_init=self.webpackChunkydj_antd_frontend_init||[]).push([[209],{14209:(function(o,n,t){t.r(n),t.d(n,{default:function(){return E}});var f=t(96540),u=t(46617),d=t(74848);function E(){var e=(0,u.useOutletContext)();return(0,d.jsx)(u.Outlet,{context:e})}})}]);
