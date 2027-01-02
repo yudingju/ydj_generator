@@ -36,6 +36,7 @@ public class MainGenerator {
         String outputPath;
 
     <#-- 获取模型变量 -->
+    <#if modelConfig.models??>
     <#list modelConfig.models as modelInfo>
         <#-- 有分组 -->
         <#if modelInfo.groupKey??>
@@ -46,7 +47,9 @@ public class MainGenerator {
         ${modelInfo.type} ${modelInfo.fieldName} = model.${modelInfo.fieldName};
         </#if>
     </#list>
+    </#if>
 
+    <#if fileConfig.files??>
     <#list fileConfig.files as fileInfo>
         <#if fileInfo.groupKey??>
         // groupKey = ${fileInfo.groupKey}
@@ -71,5 +74,6 @@ public class MainGenerator {
         </#if>
         </#if>
     </#list>
+    </#if>
     }
 }

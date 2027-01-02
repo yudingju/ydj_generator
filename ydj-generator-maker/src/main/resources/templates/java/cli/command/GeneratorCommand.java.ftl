@@ -26,6 +26,7 @@ ${indent}${modelInfo.groupKey}CommandLine.execute(${modelInfo.allArgsStr});
 @Command(name = "generate", description = "生成代码", mixinStandardHelpOptions = true)
 @Data
 public class GenerateCommand implements Callable<Integer> {
+<#if modelConfig.models??>
 <#list modelConfig.models as modelInfo>
 
     <#-- 有分组 -->
@@ -54,9 +55,11 @@ public class GenerateCommand implements Callable<Integer> {
     <@generateOption indent="    " modelInfo=modelInfo />
     </#if>
 </#list>
+</#if>
 
     <#-- 生成调用方法 -->
     public Integer call() throws Exception {
+        <#if modelConfig.models??>
         <#list modelConfig.models as modelInfo>
         <#if modelInfo.groupKey??>
         <#if modelInfo.condition??>
@@ -76,6 +79,7 @@ public class GenerateCommand implements Callable<Integer> {
         dataModel.${modelInfo.groupKey} = ${modelInfo.groupKey};
         </#if>
         </#list>
+        </#if>
         MainGenerator.doGenerate(dataModel);
         return 0;
     }

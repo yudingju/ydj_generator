@@ -16,6 +16,8 @@ ${indent}public ${modelInfo.type} ${modelInfo.fieldName}<#if modelInfo.defaultVa
  */
 @Data
 public class DataModel {
+<#if modelConfig.models??>
+<#-- 有分组 -->
 <#list modelConfig.models as modelInfo>
 
     <#-- 有分组 -->
@@ -40,4 +42,5 @@ public class DataModel {
     <@generateModel indent="    " modelInfo=modelInfo />
     </#if>
 </#list>
+</#if>
 }

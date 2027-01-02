@@ -9,8 +9,8 @@ import java.io.IOException;
 
 public class Main {
     public static void main(String[] args) throws TemplateException, IOException, InterruptedException {
-        GenerateTemplate generateTemplate = new MainGenerator();
+        /*GenerateTemplate generateTemplate = new MainGenerator();
 //        GenerateTemplate generateTemplate = new ZipGenerator();
-        generateTemplate.doGenerate();
+        generateTemplate.doGenerate();*/
     }
 }
