@@ -1,6 +1,6 @@
-package ${basePackage}.generator.file;
+package ${basePackage}.generator;
 
-import ${basePackage}.model.DataModel;
+import com.yupi.model.DataModel;
 import freemarker.template.TemplateException;
 
 import java.io.File;
@@ -10,16 +10,16 @@ import java.io.IOException;
 ${indent}inputPath = new File(inputRootPath, "${fileInfo.inputPath}").getAbsolutePath();
 ${indent}outputPath = new File(outputRootPath, "${fileInfo.outputPath}").getAbsolutePath();
 <#if fileInfo.generateType == "static">
-${indent}StaticFileGenerator.copyByHutool(inputPath, outputPath);
+${indent}StaticGenerator.copyFilesByHutool(inputPath, outputPath);
 <#else>
-${indent}DynamicFileGenerator.doGenerator(inputPath, outputPath, model);
+${indent}DynamicGenerator.doGenerate(inputPath, outputPath, model);
 </#if>
 </#macro>
 
 /**
  * 核心生成器
  */
-public class FileGenerator {
+public class MainGenerator {
 
     /**
      * 生成
@@ -30,11 +30,12 @@ public class FileGenerator {
      */
     public static void doGenerate(DataModel model) throws TemplateException, IOException {
         String inputRootPath = "${fileConfig.inputRootPath}";
-        String outputRootPath = "${fileConfig.outputPath}";
+        String outputRootPath = "${fileConfig.outputRootPath}";
 
         String inputPath;
         String outputPath;
-        <#-- 获取模型变量 -->
+
+    <#-- 获取模型变量 -->
     <#list modelConfig.models as modelInfo>
         <#-- 有分组 -->
         <#if modelInfo.groupKey??>
@@ -71,6 +72,4 @@ public class FileGenerator {
         </#if>
     </#list>
     }
-
 }
-

@@ -1,18 +1,19 @@
-package ${basePackage}.generator.file;
+package ${basePackage}.generator;
 
 import cn.hutool.core.io.FileUtil;
 
-public class StaticFileGenerator {
+/**
+ * 静态文件生成
+ */
+public class StaticGenerator {
 
     /**
-     * 使用Hutool工具类进行文件复制的方法
+     * 拷贝文件（Hutool 实现，会将输入目录完整拷贝到输出目录下）
      *
-     * @param inputPath 源文件路径
-     * @param descPath  目标文件路径
+     * @param inputPath
+     * @param outputPath
      */
-    public static void copyByHutool(String inputPath, String descPath) {
-        // 使用FileUtil.copy方法复制文件
-        // 第三个参数true表示如果目标文件存在则覆盖
-        FileUtil.copy(inputPath, descPath, true);
+    public static void copyFilesByHutool(String inputPath, String outputPath) {
+        FileUtil.copy(inputPath, outputPath, false);
     }
 }

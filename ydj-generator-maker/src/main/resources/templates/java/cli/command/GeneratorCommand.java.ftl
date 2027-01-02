@@ -1,7 +1,7 @@
 package ${basePackage}.cli.command;
 
 import cn.hutool.core.bean.BeanUtil;
-import ${basePackage}.generator.file.FileGenerator;
+import ${basePackage}.generator.MainGenerator;
 import ${basePackage}.model.DataModel;
 import lombok.Data;
 import picocli.CommandLine;
@@ -23,11 +23,11 @@ ${indent}CommandLine ${modelInfo.groupKey}CommandLine = new CommandLine(${modelI
 ${indent}${modelInfo.groupKey}CommandLine.execute(${modelInfo.allArgsStr});
 </#macro>
 
-@CommandLine.Command(name = "generator", description = "生成代码", mixinStandardHelpOptions = true)
+@Command(name = "generate", description = "生成代码", mixinStandardHelpOptions = true)
 @Data
-public class GeneratorCommand implements Callable<Integer> {
-
+public class GenerateCommand implements Callable<Integer> {
 <#list modelConfig.models as modelInfo>
+
     <#-- 有分组 -->
     <#if modelInfo.groupKey??>
     /**
@@ -55,9 +55,8 @@ public class GeneratorCommand implements Callable<Integer> {
     </#if>
 </#list>
 
-
-    @Override
-    public Integer call() throws Exception{
+    <#-- 生成调用方法 -->
+    public Integer call() throws Exception {
         <#list modelConfig.models as modelInfo>
         <#if modelInfo.groupKey??>
         <#if modelInfo.condition??>
@@ -77,7 +76,7 @@ public class GeneratorCommand implements Callable<Integer> {
         dataModel.${modelInfo.groupKey} = ${modelInfo.groupKey};
         </#if>
         </#list>
-        FileGenerator.doGenerate(dataModel);
+        MainGenerator.doGenerate(dataModel);
         return 0;
     }
 }
