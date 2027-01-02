@@ -71,16 +71,19 @@ public class GenerateCommand implements Callable<Integer> {
         </#if>
         </#if>
         </#list>
+        </#if>
         <#-- 填充数据模型对象 -->
         DataModel dataModel = new DataModel();
         BeanUtil.copyProperties(this, dataModel);
+        <#if modelConfig.models??>
         <#list modelConfig.models as modelInfo>
         <#if modelInfo.groupKey??>
         dataModel.${modelInfo.groupKey} = ${modelInfo.groupKey};
         </#if>
         </#list>
-        MainGenerator.doGenerate(dataModel);
         </#if>
+        MainGenerator.doGenerate(dataModel);
+
         return 0;
     }
 }
