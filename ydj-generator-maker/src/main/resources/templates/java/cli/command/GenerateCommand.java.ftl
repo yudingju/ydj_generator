@@ -79,8 +79,8 @@ public class GenerateCommand implements Callable<Integer> {
         dataModel.${modelInfo.groupKey} = ${modelInfo.groupKey};
         </#if>
         </#list>
-        </#if>
         MainGenerator.doGenerate(dataModel);
+        </#if>
         return 0;
     }
 }
