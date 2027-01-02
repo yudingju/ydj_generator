@@ -13,7 +13,6 @@ import java.util.Set;
 
 public class ScriptGenerator {
     public static String doGenerate(String outputPath, String jarPath) {
-        outputPath = outputPath + File.separator + "generator";
         // windows脚本
         StringBuilder sb = new StringBuilder();
         // @echo off
