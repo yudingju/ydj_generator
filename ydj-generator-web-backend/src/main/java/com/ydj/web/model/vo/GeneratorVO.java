@@ -6,6 +6,7 @@ import com.ydj.web.model.entity.Generator;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
 
+import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 
@@ -15,7 +16,7 @@ import java.util.List;
  * @TableName generator
  */
 @Data
-public class GeneratorVO {
+public class GeneratorVO implements Serializable {
     /**
      * id
      */
